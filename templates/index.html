@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>EduSense AI — Extreme Edition</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <style>
+    :root {
+      --bg: #07080f;
+      --bg2: #0d0f1e;
+      --bg3: #12152a;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface2: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.09);
+      --border2: rgba(255, 255, 255, 0.15);
+      --text: #f0f2ff;
+      --muted: #7b82a8;
+      --muted2: #4a5080;
+      /* Brand palette — vibrant & distinct */
+      --cyan: #00d4ff;
+      --cyan-dim: rgba(0, 212, 255, 0.12);
+      --violet: #7c6fff;
+      --violet-dim: rgba(124, 111, 255, 0.12);
+      --emerald: #00e5a0;
+      --emerald-dim: rgba(0, 229, 160, 0.1);
+      --rose: #ff4d6d;
+      --rose-dim: rgba(255, 77, 109, 0.12);
+      --amber: #ffb224;
+      --amber-dim: rgba(255, 178, 36, 0.12);
+      --pink: #e040fb;
+      --grad1: linear-gradient(135deg, #7c6fff, #00d4ff);
+      --grad2: linear-gradient(135deg, #00e5a0, #00d4ff);
+      --grad3: linear-gradient(135deg, #ff4d6d, #ffb224);
+    }
+
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      color: var(--text);
+      padding: 20px 16px 120px;
+      background-image:
+        radial-gradient(ellipse 90% 60% at 50% -10%, rgba(124, 111, 255, 0.18) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 90% 90%, rgba(0, 212, 255, 0.1) 0%, transparent 55%);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto
+    }
+
+    /* ── Typography ── */
+    .display {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800
+    }
+
+    .heading {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700
+    }
+
+    /* ── Glass Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(124, 111, 255, 0.03) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 52px 24px 40px;
+      border-radius: 24px;
+      border: 1px solid rgba(124, 111, 255, 0.2);
+      background: linear-gradient(160deg, rgba(124, 111, 255, 0.06) 0%, rgba(0, 212, 255, 0.04) 60%, transparent 100%);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 111, 255, 0.08) 0%, transparent 70%);
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, rgba(124, 111, 255, 0.2), rgba(0, 212, 255, 0.2));
+      border: 1px solid rgba(124, 111, 255, 0.4);
+      color: var(--cyan);
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse-dot 2s infinite
+    }
+
+    @keyframes pulse-dot {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1)
+      }
+
+      50% {
+        opacity: 0.6;
+        transform: scale(1.3)
+      }
+    }
+
+    .hero-title {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.05;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .grad-text {
+      background: linear-gradient(135deg, #fff 0%, var(--cyan) 40%, var(--violet) 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 580px;
+      margin: 0 auto 22px;
+      line-height: 1.75;
+      position: relative;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 22px;
+      position: relative
+    }
+
+    .pill {
+      padding: 5px 14px;
+      border-radius: 30px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border2);
+      background: var(--surface2);
+      color: var(--muted);
+    }
+
+    .pill.cyan {
+      border-color: rgba(0, 212, 255, 0.3);
+      background: rgba(0, 212, 255, 0.08);
+      color: var(--cyan)
+    }
+
+    .pill.violet {
+      border-color: rgba(124, 111, 255, 0.3);
+      background: rgba(124, 111, 255, 0.08);
+      color: var(--violet)
+    }
+
+    .pill.green {
+      border-color: rgba(0, 229, 160, 0.3);
+      background: rgba(0, 229, 160, 0.08);
+      color: var(--emerald)
+    }
+
+    .pill.rose {
+      border-color: rgba(255, 77, 109, 0.3);
+      background: rgba(255, 77, 109, 0.08);
+      color: var(--rose)
+    }
+
+    .streak-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 178, 36, 0.1);
+      border: 1px solid rgba(255, 178, 36, 0.3);
+      border-radius: 30px;
+      padding: 6px 18px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--amber);
+      position: relative;
+    }
+
+    /* ── Section divider ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 30px 0 16px;
+      color: var(--muted2);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border)
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 3px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 9px 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.22s;
+    }
+
+    .tab-btn.active {
+      background: var(--grad1);
+      color: #fff;
+      box-shadow: 0 2px 14px rgba(124, 111, 255, 0.45);
+    }
+
+    .tab-content {
+      display: none
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeUp 0.28s ease
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    /* ── Inputs ── */
+    input[type=text],
+    input[type=file],
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type=text]:focus,
+    textarea:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px rgba(124, 111, 255, 0.15);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px
+    }
+
+    .file-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 6px
+    }
+
+    /* ── Buttons ── */
+    .btn-main {
+      width: 100%;
+      padding: 15px 24px;
+      border: none;
+      border-radius: 50px;
+      background: var(--grad1);
+      color: #fff;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      box-shadow: 0 4px 28px rgba(124, 111, 255, 0.5);
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-main:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 36px rgba(124, 111, 255, 0.65)
+    }
+
+    .btn-main:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none
+    }
+
+    .btn-sm {
+      padding: 7px 15px;
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      background: var(--surface2);
+      color: var(--muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--violet);
+      color: var(--text);
+      background: var(--violet-dim)
+    }
+
+    .btn-sm.active {
+      background: var(--grad1);
+      border-color: transparent;
+      color: #fff
+    }
+
+    .btn-sm:disabled {
+      opacity: 0.35;
+      cursor: not-allowed
+    }
+
+    .btn-cyan {
+      padding: 11px 22px;
+      background: var(--grad2);
+      border: none;
+      border-radius: 10px;
+      color: #07080f;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cyan:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 18px rgba(0, 229, 160, 0.4)
+    }
+
+    .btn-cyan:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none
+    }
+
+    .btn-ghost {
+      padding: 8px 18px;
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border2);
+      color: var(--text);
+      background: var(--surface2)
+    }
+
+    /* Diff buttons */
+    .diff-row {
+      display: flex;
+      gap: 7px;
+      margin-top: 12px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .diff-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600
+    }
+
+    /* ── Loading overlay ── */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 8, 15, 0.88);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+      backdrop-filter: blur(14px);
+    }
+
+    .loading-overlay.show {
+      display: flex
+    }
+
+    .spinner-ring {
+      width: 64px;
+      height: 64px;
+      position: relative;
+    }
+
+    .spinner-ring::before,
+    .spinner-ring::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+    }
+
+    .spinner-ring::before {
+      inset: 0;
+      border: 3px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .spinner-ring::after {
+      inset: 0;
+      border: 3px solid transparent;
+      border-top-color: var(--cyan);
+      border-right-color: var(--violet);
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .loading-text {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff
+    }
+
+    .loading-sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      max-width: 320px
+    }
+
+    /* Progress steps */
+    .load-steps {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 360px
+    }
+
+    .load-step {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      transition: all 0.4s;
+    }
+
+    .load-step.done {
+      background: rgba(0, 229, 160, 0.15);
+      border-color: rgba(0, 229, 160, 0.4);
+      color: var(--emerald)
+    }
+
+    .load-step.active {
+      background: rgba(124, 111, 255, 0.2);
+      border-color: rgba(124, 111, 255, 0.5);
+      color: var(--violet)
+    }
+
+    /* ── Results ── */
+    .results {
+      display: none
+    }
+
+    .results.show {
+      display: block
+    }
+
+    /* ── Alert ── */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.87rem;
+      font-weight: 500
+    }
+
+    .alert-success {
+      background: rgba(0, 229, 160, 0.08);
+      border: 1px solid rgba(0, 229, 160, 0.3);
+      color: var(--emerald)
+    }
+
+    .alert-error {
+      background: rgba(255, 77, 109, 0.08);
+      border: 1px solid rgba(255, 77, 109, 0.3);
+      color: var(--rose)
+    }
+
+    .alert .close {
+      margin-left: auto;
+      cursor: pointer;
+      opacity: 0.55
+    }
+
+    /* ── Section title ── */
+    .sec-title {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-title .accent {
+      color: var(--cyan)
+    }
+
+    /* ── Scrollbox ── */
+    .text-box {
+      height: 210px;
+      overflow-y: auto;
+      font-size: 0.87rem;
+      line-height: 1.85;
+      color: rgba(240, 242, 255, 0.72);
+      scrollbar-width: thin;
+      scrollbar-color: var(--violet) transparent;
+      padding-right: 4px;
+    }
+
+    /* ── Grid ── */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px
+    }
+
+    @media(max-width:800px) {
+      .grid-2 {
+        grid-template-columns: 1fr
+      }
+
+      .grid-4 {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+
+    /* ── Stat cards ── */
+    .stat-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--cyan)
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em
+    }
+
+    /* ── Progress bars ── */
+    .prog-track {
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 6px;
+      height: 7px;
+      overflow: hidden;
+      margin: 5px 0
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 1s ease
+    }
+
+    /* ── Lang pills ── */
+    .lang-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px
+    }
+
+    .lang-pill {
+      padding: 4px 13px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lang-pill.active {
+      background: var(--grad1);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(124, 111, 255, 0.3)
+    }
+
+    .lang-pill.loading-lang {
+      opacity: 0.45;
+      pointer-events: none
+    }
+
+    /* ── Keyword pills ── */
+    .kw-pill {
+      display: inline-block;
+      padding: 3px 12px;
+      margin: 2px;
+      border-radius: 20px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      background: var(--violet-dim);
+      border: 1px solid rgba(124, 111, 255, 0.25);
+      color: var(--violet);
+    }
+
+    /* ── Vocab ── */
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px
+    }
+
+    .vocab-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      cursor: pointer;
+      transition: all 0.22s;
+      position: relative;
+    }
+
+    .vocab-card:hover {
+      border-color: var(--violet);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 18px rgba(124, 111, 255, 0.15)
+    }
+
+    .vocab-word {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 3px
+    }
+
+    .vocab-meaning {
+      font-size: 0.84rem;
+      color: var(--cyan);
+      font-weight: 600;
+      margin-bottom: 5px
+    }
+
+    .vocab-explanation,
+    .vocab-example {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.65;
+      display: none
+    }
+
+    .vocab-example {
+      color: var(--amber);
+      font-style: italic;
+      margin-top: 5px
+    }
+
+    .vocab-card.expanded .vocab-explanation,
+    .vocab-card.expanded .vocab-example {
+      display: block
+    }
+
+    .sm2-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 0.62rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 700
+    }
+
+    .sm2-new {
+      background: rgba(0, 212, 255, 0.15);
+      color: var(--cyan)
+    }
+
+    .sm2-review {
+      background: rgba(255, 178, 36, 0.15);
+      color: var(--amber)
+    }
+
+    .sm2-learned {
+      background: rgba(0, 229, 160, 0.15);
+      color: var(--emerald)
+    }
+
+    /* ── MCQ Quiz ── */
+    .mcq-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px
+    }
+
+    .score-badge {
+      background: var(--grad1);
+      color: #fff;
+      padding: 5px 16px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 700
+    }
+
+    .timer-badge {
+      background: var(--grad3);
+      color: #fff;
+      padding: 5px 16px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      min-width: 80px;
+      text-align: center
+    }
+
+    .timer-badge.warn {
+      animation: flashRed 0.7s infinite
+    }
+
+    @keyframes flashRed {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.55
+      }
+    }
+
+    .prog-bar-wrap {
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 4px;
+      height: 4px;
+      margin-bottom: 18px;
+      overflow: hidden
+    }
+
+    .prog-bar-fill {
+      height: 100%;
+      background: var(--grad1);
+      border-radius: 4px;
+      transition: width 0.4s ease
+    }
+
+    .question-card {
+      display: none
+    }
+
+    .question-card.active {
+      display: block;
+      animation: fadeUp 0.28s ease
+    }
+
+    .question-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.68;
+      margin-bottom: 14px
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px
+    }
+
+    .option-btn {
+      padding: 11px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: rgba(240, 242, 255, 0.78);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.87rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--violet);
+      background: var(--violet-dim)
+    }
+
+    .option-btn.correct {
+      border-color: var(--emerald);
+      background: rgba(0, 229, 160, 0.1);
+      color: var(--emerald)
+    }
+
+    .option-btn.wrong {
+      border-color: var(--rose);
+      background: rgba(255, 77, 109, 0.1);
+      color: var(--rose)
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed
+    }
+
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct .opt-letter {
+      background: rgba(0, 229, 160, 0.25);
+      color: var(--emerald)
+    }
+
+    .option-btn.wrong .opt-letter {
+      background: rgba(255, 77, 109, 0.25);
+      color: var(--rose)
+    }
+
+    .exp-box {
+      margin-top: 10px;
+      padding: 12px 15px;
+      background: var(--violet-dim);
+      border: 1px solid rgba(124, 111, 255, 0.25);
+      border-radius: 12px;
+      font-size: 0.84rem;
+      color: rgba(240, 242, 255, 0.75);
+      line-height: 1.65;
+      display: none;
+    }
+
+    .exp-box.show {
+      display: block
+    }
+
+    .scoreboard {
+      display: none;
+      text-align: center;
+      padding: 26px 10px
+    }
+
+    .scoreboard.show {
+      display: block
+    }
+
+    .score-ring-wrap {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      margin: 0 auto 16px
+    }
+
+    .score-ring-svg {
+      transform: rotate(-90deg)
+    }
+
+    .score-ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.07);
+      stroke-width: 10
+    }
+
+    .score-ring-fill {
+      fill: none;
+      stroke: url(#sGrad);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1.2s ease
+    }
+
+    .score-num-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #fff
+    }
+
+    /* ── Feature tabs ── */
+    .feature-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 16px
+    }
+
+    .feature-tab {
+      padding: 7px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .feature-tab.active {
+      background: var(--grad1);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(124, 111, 255, 0.4)
+    }
+
+    .feature-pane {
+      display: none
+    }
+
+    .feature-pane.active {
+      display: block;
+      animation: fadeUp 0.28s ease
+    }
+
+    /* ── Chat ── */
+    .chat-mode-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center
+    }
+
+    .mode-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600
+    }
+
+    .chat-window {
+      height: 280px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      scrollbar-width: thin;
+      margin-bottom: 10px;
+    }
+
+    .chat-msg {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      line-height: 1.65
+    }
+
+    .chat-msg.user {
+      background: var(--grad1);
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px
+    }
+
+    .chat-msg.ai {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: rgba(240, 242, 255, 0.82);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px
+    }
+
+    .chat-msg.socratic {
+      background: rgba(255, 178, 36, 0.08);
+      border: 1px solid rgba(255, 178, 36, 0.25);
+      color: var(--amber);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px
+    }
+
+    .chat-input {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.87rem;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .chat-input:focus {
+      border-color: var(--violet)
+    }
+
+    /* ── Emotion monitor (study session only) ── */
+    .attn-bar-track {
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 8px;
+      height: 16px;
+      overflow: hidden;
+      margin: 6px 0
+    }
+
+    .attn-bar-fill {
+      height: 100%;
+      border-radius: 8px;
+      transition: width 0.8s ease, background 0.5s
+    }
+
+    .emotion-mini-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 3px
+    }
+
+    .em-track {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 3px;
+      height: 6px;
+      overflow: hidden
+    }
+
+    .em-fill {
+      height: 100%;
+      background: var(--violet);
+      border-radius: 3px;
+      transition: width 0.6s
+    }
+
+    /* ── Cognitive Load ── */
+    .cog-ring-wrap {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      margin: 0 auto
+    }
+
+    .cog-num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800
+    }
+
+    /* ── Battle Mode ── */
+    .battle-wrap {
+      background: linear-gradient(135deg, rgba(255, 77, 109, 0.1), rgba(255, 178, 36, 0.08));
+      border: 1px solid rgba(255, 77, 109, 0.25);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .battle-timer {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--rose);
+      text-align: center;
+      animation: flashRed 1s infinite
+    }
+
+    .battle-word {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #fff;
+      text-align: center;
+      margin: 10px 0
+    }
+
+    /* ── Live chunk results ── */
+    .live-chunk-card {
+      background: rgba(0, 229, 160, 0.06);
+      border: 1px solid rgba(0, 229, 160, 0.2);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 8px;
+      animation: fadeUp 0.3s ease;
+    }
+
+    /* ── Prediction / day / gap cards ── */
+    .pred-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px
+    }
+
+    .prob-badge {
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #fff
+    }
+
+    .prob-High {
+      background: var(--rose)
+    }
+
+    .prob-Medium {
+      background: var(--amber)
+    }
+
+    .prob-Low {
+      background: var(--emerald)
+    }
+
+    .day-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--violet);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px
+    }
+
+    .gap-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 8px
+    }
+
+    .gap-missed {
+      border-left: 4px solid var(--rose)
+    }
+
+    .gap-mastered {
+      border-left: 4px solid var(--emerald)
+    }
+
+    .gap-mis {
+      border-left: 4px solid var(--amber)
+    }
+
+    /* ── Detector ── */
+    .verdict-box {
+      padding: 18px;
+      border-radius: 14px;
+      text-align: center;
+      margin-bottom: 14px
+    }
+
+    .verdict-AI {
+      background: rgba(255, 77, 109, 0.08);
+      border: 2px solid var(--rose)
+    }
+
+    .verdict-Human {
+      background: rgba(0, 229, 160, 0.08);
+      border: 2px solid var(--emerald)
+    }
+
+    .verdict-Mixed {
+      background: rgba(255, 178, 36, 0.08);
+      border: 2px solid var(--amber)
+    }
+
+    .verdict-Uncertain {
+      background: var(--violet-dim);
+      border: 2px solid var(--violet)
+    }
+
+    .indicator-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 7px;
+      font-size: 0.83rem
+    }
+
+    /* ── Progress bars chart ── */
+    .hist-bars {
+      height: 150px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      margin-bottom: 12px
+    }
+
+    /* ── Nav row ── */
+    .nav-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 9px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px
+    }
+
+    .nav-btn:hover {
+      border-color: var(--violet);
+      color: var(--text)
+    }
+
+    .nav-btn.primary {
+      background: var(--grad1);
+      border-color: transparent;
+      color: #fff
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed
+    }
+
+    /* ── Misc ── */
+    .tts-row,
+    .export-row {
+      display: flex;
+      gap: 7px;
+      margin-top: 8px;
+      flex-wrap: wrap
+    }
+
+    .sm-btn {
+      flex: 1;
+      padding: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .sm-btn:hover {
+      border-color: var(--cyan);
+      color: var(--text)
+    }
+
+    .sm-btn.speaking {
+      background: var(--grad1);
+      border-color: transparent;
+      color: #fff
+    }
+
+    .pdf-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: var(--grad1);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pdf-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(124, 111, 255, 0.4)
+    }
+
+    /* ── HOD link ── */
+    .hod-fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: linear-gradient(135deg, var(--amber), #ff9500);
+      color: #07080f;
+      padding: 12px 22px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-decoration: none;
+      box-shadow: 0 4px 22px rgba(255, 178, 36, 0.55);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      transition: all 0.22s;
+    }
+
+    .hod-fab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(255, 178, 36, 0.7)
+    }
+
+    /* ── Mindmap ── */
+    .mindmap-wrap {
+      position: relative;
+      min-height: 360px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden
+    }
+
+    #alertArea {
+      margin-bottom: 6px
+    }
+
+    #webcamFeed {
+      border-radius: 12px;
+      border: 2px solid var(--violet);
+      display: block
+    }
+
+    /* Socratic info bar */
+    .socratic-bar {
+      display: none;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      background: rgba(255, 178, 36, 0.07);
+      border: 1px solid rgba(255, 178, 36, 0.25);
+      border-radius: 10px;
+      font-size: 0.82rem;
+      color: var(--amber);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner-ring"></div>
+    <div class="loading-text" id="loadingText">Processing…</div>
+    <div class="loading-sub" id="loadingSub">Please wait</div>
+    <div class="load-steps">
+      <div class="load-step" id="step1">📤 Upload</div>
+      <div class="load-step" id="step2">🎙️ Transcribe</div>
+      <div class="load-step" id="step3">🧠 Summarise</div>
+      <div class="load-step" id="step4">❓ Quiz</div>
+      <div class="load-step" id="step5">📚 Vocab</div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- ── HERO ── -->
+    <div class="hero">
+      <div class="badge">
+        <div class="badge-dot"></div> EXTREME EDITION
+      </div>
+      <div class="hero-title">
+        <span class="grad-text">EduSense AI</span>
+      </div>
+      <p class="hero-sub">The most advanced AI classroom companion — Socratic tutoring, live emotion detection,
+        cognitive load tracking, exam prediction & vocab battles</p>
+      <div class="pill-row">
+        <span class="pill cyan">🧠 Socratic AI</span>
+        <span class="pill violet">⚡ Cognitive Load</span>
+        <span class="pill green">🔮 Exam Predictor</span>
+        <span class="pill rose">⚔️ Vocab Battle</span>
+        <span class="pill cyan">📡 Live Mode</span>
+        <span class="pill">👁️ Emotion Monitor</span>
+        <span class="pill">🕵️ AI Detector</span>
+        <span class="pill">📊 HOD Dashboard</span>
+      </div>
+      <div class="streak-chip">🔥 <span id="streakNum">0</span>-day streak &nbsp;·&nbsp; <span
+          id="totalSessions">0</span> sessions</div>
+    </div>
+
+    <!-- ── UPLOAD CARD ── -->
+    <div class="card">
+      <div class="sec-title" style="margin-bottom:14px">📹 Upload Your <span class="accent">Lecture</span></div>
+      <div id="alertArea"></div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('video')">📁 Video / Audio</button>
+        <button class="tab-btn" onclick="switchTab('youtube')">▶️ YouTube URL</button>
+        <button class="tab-btn" onclick="switchTab('transcript')">📝 Paste Text</button>
+        <button class="tab-btn" onclick="switchTab('live')">📡 Live Mode</button>
+      </div>
+
+      <!-- Video tab -->
+      <div class="tab-content active" id="tab-video">
+        <input type="file" id="videoFile" accept="video/*,audio/*" onchange="onFileChange(this)">
+        <div class="file-hint">MP4 · AVI · MOV · WAV · MP3 — Max 200 MB &nbsp;|&nbsp; ⚡ Transcribed in ~3 seconds via
+          Groq Whisper</div>
+        <div id="uploadProgress" style="display:none;margin-top:12px">
+          <div style="font-size:0.8rem;color:var(--cyan);font-weight:600;margin-bottom:5px" id="uploadStatus">⚡
+            Uploading…</div>
+          <div style="background:rgba(255,255,255,0.07);border-radius:4px;height:4px;overflow:hidden">
+            <div id="uploadBar"
+              style="height:100%;background:var(--grad1);border-radius:4px;width:0%;transition:width 0.4s ease"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- YouTube tab -->
+      <div class="tab-content" id="tab-youtube">
+        <input type="text" id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=…">
+        <div class="file-hint">Transcript auto-extracted from YouTube captions — instant, no audio processing needed
+        </div>
+      </div>
+
+      <!-- Paste transcript tab -->
+      <div class="tab-content" id="tab-transcript">
+        <textarea id="transcriptText" placeholder="Paste your lecture transcript, notes or article here…"></textarea>
+      </div>
+
+      <!-- Live mode tab -->
+      <div class="tab-content" id="tab-live">
+        <div
+          style="background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.2);border-radius:12px;padding:14px;margin-bottom:14px">
+          <div style="font-size:0.88rem;font-weight:700;color:var(--cyan);margin-bottom:5px">📡 What is Live Mode?</div>
+          <div style="font-size:0.83rem;color:var(--muted);line-height:1.7">
+            Use this during a <strong style="color:var(--text)">live in-person lecture</strong>. Paste or type chunks of
+            what the teacher is saying every few minutes. AI instantly summarises each chunk, gives you a key term and a
+            check question — all without waiting for the lecture to end.
+          </div>
+        </div>
+        <textarea id="liveChunkText" placeholder="Type or paste what the teacher just said (at least 30 words)…"
+          style="min-height:80px;margin-bottom:10px"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-cyan" onclick="processLiveChunk()" id="liveChunkBtn">📡 Process This Chunk</button>
+          <button class="btn-ghost" onclick="clearLiveContext()">🗑️ Clear All</button>
+        </div>
+        <div id="liveResultsArea" style="margin-top:14px"></div>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+          <div style="font-size:0.79rem;color:var(--muted);margin-bottom:5px">📝 Accumulated transcript so far</div>
+          <div id="liveAccumulated"
+            style="font-size:0.79rem;color:rgba(240,242,255,0.45);max-height:70px;overflow-y:auto;line-height:1.6">
+          </div>
+          <button class="btn-sm" style="margin-top:8px" onclick="processFullLiveTranscript()" id="liveFullBtn"
+            disabled>🚀 Process Full Transcript Now</button>
+        </div>
+      </div>
+
+      <!-- Difficulty -->
+      <div class="diff-row">
+        <span class="diff-label">Quiz difficulty:</span>
+        <button class="btn-sm" onclick="setDiff('easy',this)">😊 Easy</button>
+        <button class="btn-sm active" onclick="setDiff('medium',this)">🎯 Medium</button>
+        <button class="btn-sm" onclick="setDiff('hard',this)">🔥 Hard</button>
+      </div>
+
+      <button class="btn-main" id="processBtn" onclick="processContent()" style="margin-top:16px">
+        🚀 Process &amp; Generate Full Learning Kit
+      </button>
+    </div>
+
+    <!-- ══════════ RESULTS ══════════ -->
+    <div class="results" id="results">
+
+      <div class="alert alert-success">✅ Learning kit ready — Summary · Quiz · Vocabulary · Analytics · Audio <span
+          class="close" onclick="this.parentElement.remove()">✕</span></div>
+
+      <!-- Transcript + Summary -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="sec-title">💬 Transcript</div>
+          <div class="text-box" id="transcriptDisplay"></div>
+          <div class="export-row">
+            <button class="sm-btn" onclick="exportText('transcript')">⬇️ Export TXT</button>
+            <button class="sm-btn" onclick="copyText('transcript')">📋 Copy</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-title">📄 Summary</div>
+          <div class="lang-row" id="langPills">
+            <div class="lang-pill active" onclick="changeLang('english',this)">🇬🇧 English</div>
+            <div class="lang-pill" onclick="changeLang('tamil',this)">🇮🇳 Tamil</div>
+            <div class="lang-pill" onclick="changeLang('hindi',this)">🇮🇳 Hindi</div>
+            <div class="lang-pill" onclick="changeLang('malayalam',this)">🇮🇳 Malayalam</div>
+            <div class="lang-pill" onclick="changeLang('telugu',this)">🇮🇳 Telugu</div>
+            <div class="lang-pill" onclick="changeLang('kannada',this)">🇮🇳 Kannada</div>
+          </div>
+          <div class="text-box" id="summaryDisplay"></div>
+          <div class="tts-row">
+            <button class="sm-btn" id="ttsBtn" onclick="toggleTTS()">🔊 Listen</button>
+            <button class="sm-btn" id="edgeTTSBtn" onclick="downloadEdgeAudio()">🎙️ Neural Audio</button>
+            <button class="sm-btn" onclick="exportText('summary')">⬇️ Export</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PDF export -->
+      <div class="card" style="padding:18px 26px">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <div>
+            <div class="sec-title" style="margin:0 0 3px">📄 Export Complete Notes</div>
+            <div style="font-size:0.82rem;color:var(--muted)">Transcript + Summary + Vocabulary + 10 MCQs → formatted
+              PDF</div>
+          </div>
+          <button class="pdf-btn" onclick="exportPDF()">📥 Download PDF Notes</button>
+        </div>
+      </div>
+
+      <!-- ── ANALYTICS ── -->
+      <div class="divider">📊 Lecture Analytics</div>
+      <div class="card">
+        <div class="sec-title">📊 Content Analytics</div>
+        <div class="grid-4" style="margin-bottom:16px">
+          <div class="stat-card">
+            <div class="stat-num" id="statWords">—</div>
+            <div class="stat-label">Total Words</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statSentences">—</div>
+            <div class="stat-label">Sentences</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statReadTime">—</div>
+            <div class="stat-label">Read Time</div>
+          </div>
+          <div class="stat-card" id="statDiffCard">
+            <div class="stat-num" id="statDiff">—</div>
+            <div class="stat-label">Difficulty</div>
+          </div>
+        </div>
+        <div style="margin-bottom:14px">
+          <div style="font-size:0.8rem;font-weight:600;color:var(--muted);margin-bottom:4px">Content Difficulty Level
+          </div>
+          <div class="prog-track">
+            <div id="diffBar" style="height:100%;border-radius:6px;width:0%;transition:width 1s ease"></div>
+          </div>
+        </div>
+        <div style="font-size:0.83rem;font-weight:600;color:var(--muted);margin-bottom:7px">🔑 Top Keywords</div>
+        <div id="keywordPills"></div>
+        <div style="margin-top:13px;font-size:0.83rem;font-weight:600;color:var(--muted);margin-bottom:7px">💡 Key
+          Concepts</div>
+        <div id="keyConcepts"></div>
+      </div>
+
+      <!-- ── COGNITIVE LOAD ── -->
+      <div class="divider">⚡ Cognitive Load Tracker</div>
+      <div class="card">
+        <div class="sec-title">⚡ Real-Time Cognitive Load Monitor</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:16px">Tracks mental fatigue from your quiz
+          response times and accuracy patterns. Auto-analysed after quiz.</div>
+        <div class="grid-2" style="gap:18px">
+          <div style="text-align:center">
+            <div class="cog-ring-wrap">
+              <svg width="110" height="110" viewBox="0 0 110 110">
+                <defs>
+                  <linearGradient id="cogG" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:#7c6fff" />
+                    <stop offset="100%" style="stop-color:#ef4444" />
+                  </linearGradient>
+                </defs>
+                <circle cx="55" cy="55" r="47" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10" />
+                <circle id="cogCircle" cx="55" cy="55" r="47" fill="none" stroke="url(#cogG)" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="295" stroke-dashoffset="295" transform="rotate(-90 55 55)" />
+              </svg>
+              <div class="cog-num" id="cogScore" style="color:#fff">—</div>
+            </div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:1rem;font-weight:700;margin-top:8px"
+              id="cogLevel">Waiting…</div>
+            <div style="font-size:0.73rem;color:var(--muted)">Cognitive Load</div>
+          </div>
+          <div>
+            <div style="margin-bottom:10px">
+              <div style="font-size:0.79rem;color:var(--muted);margin-bottom:3px">Avg Response Time</div>
+              <div class="prog-track">
+                <div class="prog-fill" id="cogTimeFill" style="width:0%;background:var(--amber)"></div>
+              </div>
+              <div style="font-size:0.84rem;font-weight:700;color:#fff" id="cogTimeVal">—</div>
+            </div>
+            <div style="margin-bottom:10px">
+              <div style="font-size:0.79rem;color:var(--muted);margin-bottom:3px">Quiz Accuracy</div>
+              <div class="prog-track">
+                <div class="prog-fill" id="cogAccFill" style="width:0%;background:var(--emerald)"></div>
+              </div>
+              <div style="font-size:0.84rem;font-weight:700;color:#fff" id="cogAccVal">—</div>
+            </div>
+            <div id="cogRecs" style="font-size:0.8rem;color:rgba(240,242,255,0.6);line-height:1.75;margin-top:8px">
+              Complete the quiz to see your cognitive load analysis.
+            </div>
+          </div>
+        </div>
+        <div
+          style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-sm" onclick="analyzeCognitiveLoad()">⚡ Analyse Now</button>
+          <button class="btn-sm" onclick="resetCognitiveData()">🔄 Reset</button>
+        </div>
+      </div>
+
+      <!-- ── EMOTION MONITOR (Study Session — not upload) ── -->
+      <div class="divider">👁️ Study Session Emotion Monitor</div>
+      <div class="card">
+        <div class="sec-title">👁️ Real-Time Attention Detection</div>
+        <div
+          style="background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.18);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:0.82rem;color:var(--muted)">
+          💡 This monitor works <strong style="color:var(--cyan)">during your study session</strong> (not during video
+          upload). Start it while reading the summary or taking the quiz to track your attention in real-time.
+        </div>
+        <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
+          <div>
+            <video id="webcamFeed" width="200" height="150" autoplay muted></video>
+            <canvas id="snapCanvas" width="200" height="150" style="display:none"></canvas>
+          </div>
+          <div style="flex:1;min-width:200px">
+            <div id="emotionLabel"
+              style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:8px">
+              Click "Start Monitor" to begin</div>
+            <div style="font-size:0.77rem;color:var(--muted);margin-bottom:4px">Attention Score</div>
+            <div class="attn-bar-track">
+              <div class="attn-bar-fill" id="attentionBar" style="width:0%"></div>
+            </div>
+            <div id="attentionScore"
+              style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.6rem;font-weight:800;color:#fff;margin:4px 0">
+              —</div>
+            <div id="alertMsg" style="color:var(--rose);font-size:0.81rem;font-weight:600;min-height:18px"></div>
+            <div
+              style="margin-top:10px;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.06em">
+              Emotion Breakdown</div>
+            <div id="emotionChart"></div>
+          </div>
+          <div style="min-width:130px;font-size:0.79rem">
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;color:#fff;margin-bottom:6px">
+              Session Stats</div>
+            <div style="color:var(--muted)">Readings: <strong style="color:#fff" id="readingCount">0</strong></div>
+            <div style="color:var(--muted)">Avg attention: <strong style="color:#fff" id="avgAttention">—</strong></div>
+            <div style="color:var(--muted)">Peak emotion: <strong style="color:#fff" id="peakEmotion">—</strong></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn-sm" id="startCamBtn" onclick="startWebcam()">📷 Start Monitor</button>
+          <button class="btn-sm" onclick="stopWebcam()">⏹ Stop</button>
+          <span style="font-size:0.75rem;color:var(--muted);align-self:center">Powered by DeepFace FER+</span>
+        </div>
+      </div>
+
+      <!-- ── VOCAB ── -->
+      <div class="divider">📚 Vocabulary Builder</div>
+      <div class="card">
+        <div
+          style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+          <div class="sec-title" style="margin:0">🔤 Vocabulary + Spaced Repetition</div>
+          <div style="display:flex;gap:7px">
+            <button class="btn-sm" id="flashcardToggle" onclick="toggleFlashcard()">🃏 Flashcard</button>
+            <button class="btn-sm" onclick="startBattle()"
+              style="border-color:rgba(255,77,109,0.4);color:var(--rose)">⚔️ Battle Mode</button>
+          </div>
+        </div>
+        <div class="vocab-grid" id="vocabGrid"></div>
+
+        <!-- Battle panel -->
+        <div id="battlePanel" style="display:none;margin-top:16px">
+          <div class="battle-wrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.05rem;color:#fff">⚔️
+                VOCAB BATTLE</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span
+                  style="background:rgba(255,178,36,0.15);border:1px solid rgba(255,178,36,0.3);color:var(--amber);padding:3px 12px;border-radius:20px;font-size:0.79rem;font-weight:700">🏆
+                  <span id="battleScore">0</span> pts</span>
+                <span style="font-size:0.79rem;color:var(--muted)">R<span id="battleRound">1</span>/8</span>
+              </div>
+            </div>
+            <div class="battle-timer" id="battleTimer" style="display:none">15</div>
+            <div class="battle-word" id="battleWord">Loading…</div>
+            <div style="font-size:0.78rem;color:var(--amber);text-align:center;margin-bottom:12px" id="battlePtsLabel">
+              +100 pts per correct answer</div>
+            <div class="options-grid" id="battleOptions"></div>
+            <div id="battleResult"
+              style="text-align:center;margin-top:10px;font-size:0.92rem;font-weight:700;min-height:22px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MCQ QUIZ ── -->
+      <div class="divider">🧪 Adaptive Quiz</div>
+      <div class="card">
+        <div class="mcq-top">
+          <div class="sec-title" style="margin:0">🎯 Adaptive MCQ Quiz</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <div class="timer-badge" id="timerBadge" style="display:none">⏱ <span id="timerVal">30</span>s</div>
+            <button class="btn-sm" id="timerToggle" onclick="toggleTimer()">⏱ Timer Off</button>
+            <span style="color:var(--muted);font-size:0.84rem;font-weight:600" id="quizProgress">Q 1 of 10</span>
+            <div class="score-badge" id="scoreBadge">Score: 0/10</div>
+          </div>
+        </div>
+        <div class="prog-bar-wrap">
+          <div class="prog-bar-fill" id="progressBarFill" style="width:10%"></div>
+        </div>
+        <div id="questionsContainer"></div>
+        <div class="scoreboard" id="scoreboard">
+          <div class="score-ring-wrap">
+            <svg class="score-ring-svg" width="130" height="130" viewBox="0 0 130 130">
+              <defs>
+                <linearGradient id="sGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#7c6fff" />
+                  <stop offset="100%" style="stop-color:#00d4ff" />
+                </linearGradient>
+              </defs>
+              <circle class="score-ring-bg" cx="65" cy="65" r="57" />
+              <circle class="score-ring-fill" id="scoreRingFill" cx="65" cy="65" r="57" stroke-dasharray="358"
+                stroke-dashoffset="358" />
+            </svg>
+            <div class="score-num-text" id="scorePercent">0%</div>
+          </div>
+          <div
+            style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:4px"
+            id="scoreLabel">Done!</div>
+          <div style="color:var(--muted);font-size:0.85rem;margin-bottom:16px" id="scoreSublabel"></div>
+          <div style="display:flex;justify-content:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+            <div
+              style="text-align:center;background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.25);border-radius:12px;padding:12px 18px">
+              <div
+                style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.5rem;font-weight:800;color:var(--emerald)"
+                id="correctCount">0</div>
+              <div style="font-size:0.72rem;color:var(--muted)">Correct</div>
+            </div>
+            <div
+              style="text-align:center;background:rgba(255,77,109,0.08);border:1px solid rgba(255,77,109,0.25);border-radius:12px;padding:12px 18px">
+              <div
+                style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.5rem;font-weight:800;color:var(--rose)"
+                id="wrongCount">0</div>
+              <div style="font-size:0.72rem;color:var(--muted)">Wrong</div>
+            </div>
+          </div>
+          <div
+            style="background:var(--violet-dim);border:1px solid rgba(124,111,255,0.2);border-radius:14px;padding:16px">
+            <div style="font-size:0.84rem;color:rgba(240,242,255,0.6);margin-bottom:10px" id="adaptiveLabel"></div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+              <button class="nav-btn primary" onclick="retakeQuiz()">🔄 Retake</button>
+              <button class="nav-btn primary" id="adaptiveBtn" onclick="loadAdaptiveQuiz()">🎯 Adaptive Quiz</button>
+            </div>
+          </div>
+        </div>
+        <div class="nav-row" id="navRow">
+          <button class="nav-btn" id="prevBtn" onclick="prevQ()" style="display:none">← Prev</button>
+          <span></span>
+          <button class="nav-btn primary" id="nextBtn" onclick="nextQ()" disabled>Next →</button>
+        </div>
+      </div>
+
+      <!-- ── EXTREME FEATURES ── -->
+      <div class="divider">⚡ Extreme AI Features</div>
+      <div class="card">
+        <div class="feature-tabs">
+          <button class="feature-tab active" onclick="switchFeature('chat',this)">🧠 AI Tutor</button>
+          <button class="feature-tab" onclick="switchFeature('mindmap',this)">🗺️ Mind Map</button>
+          <button class="feature-tab" onclick="switchFeature('exam',this)">🔮 Exam Predictor</button>
+          <button class="feature-tab" onclick="switchFeature('path',this)">📅 Learning Path</button>
+          <button class="feature-tab" onclick="switchFeature('detector',this)">🕵️ AI Detector</button>
+          <button class="feature-tab" onclick="switchFeature('gap',this)">🔍 Concept Gap</button>
+          <button class="feature-tab" onclick="switchFeature('progress',this)">📈 Progress</button>
+        </div>
+
+        <!-- AI TUTOR + SOCRATIC -->
+        <div class="feature-pane active" id="pane-chat">
+          <div class="chat-mode-row">
+            <span class="mode-label">Mode:</span>
+            <button class="btn-sm active" id="modeTutor" onclick="setChatMode('tutor',this)">📖 Direct Answer</button>
+            <button class="btn-sm" id="modeSocratic" onclick="setChatMode('socratic',this)">🧠 Socratic Method</button>
+          </div>
+          <div class="socratic-bar" id="socraticBar">
+            🧠 <strong>Socratic Mode</strong> — The AI will guide you to discover answers through questions, not give
+            them directly. Builds deeper, lasting understanding.
+          </div>
+          <div style="font-size:0.81rem;color:var(--muted);margin-bottom:8px" id="tutorDesc">AI tutor answers strictly
+            from your lecture content.</div>
+          <div class="chat-window" id="chatWindow">
+            <div class="chat-msg ai">👋 Hi! I've read your lecture. Ask me anything! Switch to <strong>Socratic
+                Mode</strong> to build deeper understanding.</div>
+          </div>
+          <div class="chat-input-row">
+            <input class="chat-input" id="chatInput" placeholder="Ask anything about the lecture…"
+              onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="btn-cyan" id="chatSendBtn" onclick="sendChat()">Send ↑</button>
+          </div>
+          <div id="socraticHints" style="display:none;margin-top:10px">
+            <div style="font-size:0.79rem;color:var(--amber);font-weight:700;margin-bottom:6px">💡 Stuck? Get a
+              progressive hint:</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn-sm" onclick="getSocraticHint(1)">🌱 Hint 1</button>
+              <button class="btn-sm" onclick="getSocraticHint(2)">🌿 Hint 2</button>
+              <button class="btn-sm" onclick="getSocraticHint(3)">🌳 Reveal</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIND MAP -->
+        <div class="feature-pane" id="pane-mindmap">
+          <div class="mindmap-wrap" id="mindMapCanvas">
+            <svg id="mmSvg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button class="nav-btn primary" onclick="renderMindMap()">🔄 Regenerate</button>
+            <button class="nav-btn" onclick="downloadMindMap()">⬇️ Download SVG</button>
+          </div>
+        </div>
+
+        <!-- EXAM PREDICTOR -->
+        <div class="feature-pane" id="pane-exam">
+          <div style="font-size:0.82rem;color:var(--muted);margin-bottom:12px">Upload your syllabus PDF or paste text →
+            AI predicts which questions will appear in your exam.</div>
+          <div class="grid-2" style="margin-bottom:12px">
+            <div>
+              <div style="font-size:0.83rem;font-weight:600;color:var(--text);margin-bottom:6px">📄 Upload Syllabus PDF
+              </div>
+              <input type="file" id="syllabusPDF" accept=".pdf">
+            </div>
+            <div>
+              <div style="font-size:0.83rem;font-weight:600;color:var(--text);margin-bottom:6px">📝 Or Paste Syllabus
+                Text</div>
+              <textarea id="syllabusText" style="min-height:80px"
+                placeholder="Paste syllabus units and topics…"></textarea>
+            </div>
+          </div>
+          <button class="btn-cyan" id="predictBtn" onclick="runExamPredictor()">🔮 Predict Exam Questions</button>
+          <div id="predictionResults" style="margin-top:16px"></div>
+        </div>
+
+        <!-- LEARNING PATH -->
+        <div class="feature-pane" id="pane-path">
+          <div style="font-size:0.82rem;color:var(--muted);margin-bottom:12px">AI analyses your quiz performance and
+            builds a personalised 7-day study roadmap.</div>
+          <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+            <input type="text" id="studentName" placeholder="Your name (optional)" style="max-width:220px">
+            <button class="btn-cyan" id="pathBtn" onclick="generateLearningPath()">🗺️ Generate 7-Day Study
+              Plan</button>
+          </div>
+          <div id="learningPathResults"></div>
+        </div>
+
+        <!-- AI DETECTOR -->
+        <div class="feature-pane" id="pane-detector">
+          <div style="font-size:0.82rem;color:var(--muted);margin-bottom:12px">Paste student assignment text — AI
+            detects if it was written by ChatGPT/Gemini or by a real human.</div>
+          <textarea id="detectText" style="min-height:130px;margin-bottom:10px"
+            placeholder="Paste student text here…"></textarea>
+          <button class="btn-cyan" id="detectBtn" onclick="runAIDetector()">🕵️ Detect AI Content</button>
+          <div id="detectionResults" style="margin-top:16px"></div>
+        </div>
+
+        <!-- CONCEPT GAP -->
+        <div class="feature-pane" id="pane-gap">
+          <div style="font-size:0.82rem;color:var(--muted);margin-bottom:12px">Write what you understood from the
+            lecture — AI tells you exactly what you missed or got wrong.</div>
+          <textarea id="studentNotes" style="min-height:130px;margin-bottom:10px"
+            placeholder="Write what you understood…"></textarea>
+          <button class="btn-cyan" id="gapBtn" onclick="runConceptGap()">🔍 Analyse My Understanding</button>
+          <div id="gapResults" style="margin-top:16px"></div>
+        </div>
+
+        <!-- PROGRESS -->
+        <div class="feature-pane" id="pane-progress">
+          <div style="font-size:0.82rem;color:var(--muted);margin-bottom:12px">Your quiz score history and performance
+            trends.</div>
+          <div class="hist-bars" id="progressChart">
+            <div style="color:var(--muted);font-size:0.85rem;margin:auto">No sessions yet</div>
+          </div>
+          <button class="btn-sm" style="color:var(--rose);border-color:rgba(255,77,109,0.35);max-width:160px"
+            onclick="clearProgress()">🗑️ Clear History</button>
+        </div>
+      </div>
+
+    </div><!-- /results -->
+  </div><!-- /container -->
+
+  <a href="/hod" class="hod-fab" target="_blank">📊 HOD Dashboard</a>
+
+  <script>
+    const socket = io();
+    let currentTab = 'video', appData = null, currentQuestion = 0, answers = {};
+    let summaryCache = {}, currentLang = 'english', selectedDiff = 'medium';
+    let ttsActive = false, sm2Data = {};
+    let timerEnabled = false, timerInterval = null, timerSecs = 30;
+    let progressHistory = [], wrongTopics = {};
+    let currentStreak = 0, totalSessions = 0, lastDate = '', lastScore = 0;
+    let attentionReadings = [], webcamStream = null, captureInterval = null;
+    let chatMode = 'tutor', lastChatTopic = '';
+    let qStartTimes = {}, responseTimes = [], hesitations = 0;
+    let battleData = null, battleRound = 0, battleScore = 0, battleTI = null, battleSecs = 15;
+    let liveCtx = '', liveAccum = '';
+
+    // Init streak
+    (function () {
+      try {
+        const ph = localStorage.getItem('edu_progress'); if (ph) progressHistory = JSON.parse(ph);
+        const wt = localStorage.getItem('edu_wrong'); if (wt) wrongTopics = JSON.parse(wt);
+        const sm = localStorage.getItem('edu_sm2'); if (sm) sm2Data = JSON.parse(sm);
+        const sk = localStorage.getItem('edu_streak');
+        if (sk) { const d = JSON.parse(sk); currentStreak = d.streak || 0; totalSessions = d.total || 0; lastDate = d.lastDate || ''; }
+        document.getElementById('streakNum').textContent = currentStreak;
+        document.getElementById('totalSessions').textContent = totalSessions;
+      } catch (e) { }
+    })();
+
+    // ── Utilities ──
+    function switchTab(t) {
+      currentTab = t;
+      const tabs = ['video', 'youtube', 'transcript', 'live'];
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', tabs[i] === t));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.getElementById('tab-' + t).classList.add('active');
+    }
+    function onFileChange(el) {
+      if (el.files.length) {
+        const mb = (el.files[0].size / 1024 / 1024).toFixed(1);
+        document.querySelector('.file-hint').textContent = `📁 ${el.files[0].name} (${mb} MB) — ⚡ Will transcribe in ~3s via Groq Whisper`;
+      }
+    }
+    function setDiff(l, btn) { selectedDiff = l; document.querySelectorAll('.diff-row .btn-sm').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    function switchFeature(n, el) { document.querySelectorAll('.feature-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); document.querySelectorAll('.feature-pane').forEach(p => p.classList.remove('active')); document.getElementById('pane-' + n).classList.add('active'); if (n === 'mindmap' && appData) renderMindMap(); if (n === 'progress') renderProgress(); }
+    function showAlert(msg, type = 'error') { document.getElementById('alertArea').innerHTML = `<div class="alert alert-${type}">${msg}<span class="close" onclick="this.parentElement.remove()">✕</span></div>`; }
+
+    // ── Loading steps ──
+    function setStep(n) {
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById('step' + i);
+        el.classList.remove('done', 'active');
+        if (i < n) el.classList.add('done');
+        else if (i === n) el.classList.add('active');
+      }
+    }
+    function setLoading(on, msg = 'Processing…') {
+      document.getElementById('loadingOverlay').classList.toggle('show', on);
+      document.getElementById('loadingText').textContent = msg;
+      document.getElementById('processBtn').disabled = on;
+      if (on) setStep(1);
+    }
+
+    // ── Process ──
+    async function processContent() {
+      setLoading(true, 'Preparing…');
+      try {
+        let res;
+        setStep(1);
+        if (currentTab === 'transcript') {
+          const txt = document.getElementById('transcriptText').value.trim();
+          if (!txt) throw new Error('Please paste a transcript first.');
+          setStep(3); document.getElementById('loadingText').textContent = 'Analysing transcript…';
+          res = await fetch('/api/process-transcript', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ transcript: txt, difficulty: selectedDiff }) });
+        } else if (currentTab === 'youtube') {
+          const url = document.getElementById('youtubeUrl').value.trim();
+          if (!url) throw new Error('Please enter a YouTube URL.');
+          setStep(2); document.getElementById('loadingText').textContent = 'Fetching YouTube captions…';
+          const fd = new FormData(); fd.append('youtube_url', url);
+          res = await fetch('/api/process-video', { method: 'POST', body: fd });
+        } else if (currentTab === 'live') {
+          const txt = liveAccum.trim();
+          if (!txt || txt.length < 20) throw new Error('No accumulated live transcript yet. Use Live Mode first.');
+          setStep(3); document.getElementById('loadingText').textContent = 'Processing live transcript…';
+          res = await fetch('/api/process-transcript', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ transcript: txt, difficulty: selectedDiff }) });
+        } else {
+          const file = document.getElementById('videoFile').files[0];
+          if (!file) throw new Error('Please select a video or audio file.');
+          setStep(2); document.getElementById('loadingText').textContent = '⚡ Transcribing via Groq Whisper…';
+          document.getElementById('loadingSub').textContent = '~3 seconds for a 10-minute lecture';
+          const fd = new FormData(); fd.append('video', file);
+          res = await fetch('/api/process-video', { method: 'POST', body: fd });
+        }
+        setStep(3); document.getElementById('loadingText').textContent = 'Generating summary…';
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error || 'Processing failed.');
+        setStep(4); document.getElementById('loadingText').textContent = 'Building quiz…';
+        appData = json.data; summaryCache = { english: appData.summary_english };
+        (appData.vocabulary || []).forEach(v => { if (!sm2Data[v.word]) sm2Data[v.word] = { n: 0, ef: 2.5, interval: 1, due: Date.now() }; });
+        localStorage.setItem('edu_sm2', JSON.stringify(sm2Data));
+        setStep(5); document.getElementById('loadingText').textContent = 'Almost done…';
+        renderResults();
+      } catch (err) { showAlert('❌ ' + err.message); }
+      finally { setLoading(false); }
+    }
+
+    function renderResults() {
+      document.getElementById('transcriptDisplay').textContent = appData.transcript;
+      document.getElementById('summaryDisplay').textContent = appData.summary_english;
+      renderAnalytics(appData.analytics);
+      renderVocab();
+      renderQuiz();
+      const r = document.getElementById('results');
+      r.classList.add('show');
+      r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderAnalytics(a) {
+      if (!a) return;
+      document.getElementById('statWords').textContent = a.word_count.toLocaleString();
+      document.getElementById('statSentences').textContent = a.sentence_count;
+      document.getElementById('statReadTime').textContent = a.read_time_mins + ' min';
+      document.getElementById('statDiff').textContent = a.difficulty;
+      const fill = document.getElementById('diffBar');
+      fill.style.background = a.difficulty === 'Hard' ? 'var(--rose)' : a.difficulty === 'Medium' ? 'var(--amber)' : 'var(--emerald)';
+      setTimeout(() => fill.style.width = a.difficulty_score + '%', 100);
+      document.getElementById('keywordPills').innerHTML = (a.top_keywords || []).map(([w, c]) => `<span class="kw-pill">${w} (${c})</span>`).join('');
+      document.getElementById('keyConcepts').innerHTML = (appData.key_concepts || []).map(c => `<span style="display:inline-block;padding:3px 12px;margin:2px;background:var(--cyan-dim);border:1px solid rgba(0,212,255,0.2);border-radius:20px;font-size:0.79rem;color:var(--cyan)">${c}</span>`).join('');
+    }
+
+    // ── Language ──
+    async function changeLang(lang, pill) {
+      if (currentLang === lang) return; stopTTS(); currentLang = lang;
+      document.querySelectorAll('.lang-pill').forEach(p => p.classList.remove('active')); pill.classList.add('active', 'loading-lang');
+      const box = document.getElementById('summaryDisplay'); box.style.opacity = '0.35';
+      if (summaryCache[lang]) { box.textContent = summaryCache[lang]; box.style.opacity = '1'; pill.classList.remove('loading-lang'); return; }
+      try { const res = await fetch('/api/translate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ summary_english: appData.summary_english, language: lang }) }); const json = await res.json(); if (json.success) { summaryCache[lang] = json.translated; box.textContent = json.translated; } }
+      catch (e) { box.textContent = appData.summary_english; }
+      box.style.opacity = '1'; pill.classList.remove('loading-lang');
+    }
+
+    // ── TTS ──
+    function toggleTTS() { if (ttsActive) { stopTTS(); return; } const u = new SpeechSynthesisUtterance(document.getElementById('summaryDisplay').textContent); const lc = { english: 'en-US', tamil: 'ta-IN', hindi: 'hi-IN', malayalam: 'ml-IN', telugu: 'te-IN', kannada: 'kn-IN' }; u.lang = lc[currentLang] || 'en-US'; u.rate = 0.9; u.onend = () => { ttsActive = false; const b = document.getElementById('ttsBtn'); b.textContent = '🔊 Listen'; b.classList.remove('speaking'); }; speechSynthesis.speak(u); ttsActive = true; const btn = document.getElementById('ttsBtn'); btn.textContent = '⏹ Stop'; btn.classList.add('speaking'); }
+    function stopTTS() { speechSynthesis.cancel(); ttsActive = false; const b = document.getElementById('ttsBtn'); if (b) { b.textContent = '🔊 Listen'; b.classList.remove('speaking'); } }
+    async function downloadEdgeAudio() { const btn = document.getElementById('edgeTTSBtn'); btn.textContent = '⏳…'; btn.disabled = true; try { const lm = { english: 'en', tamil: 'ta', hindi: 'hi', malayalam: 'ml', telugu: 'te', kannada: 'kn' }; const res = await fetch('/api/generate-audio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ summary: document.getElementById('summaryDisplay').textContent, language: lm[currentLang] || 'en' }) }); if (!res.ok) throw new Error((await res.json()).error); const blob = await res.blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `summary_${currentLang}.mp3`; a.click(); } catch (e) { showAlert('Audio error: ' + e.message); } btn.textContent = '🎙️ Neural Audio'; btn.disabled = false; }
+    function copyText(type) { const t = type === 'transcript' ? document.getElementById('transcriptDisplay').textContent : document.getElementById('summaryDisplay').textContent; navigator.clipboard.writeText(t).then(() => showAlert('✅ Copied!', 'success')); }
+    function exportText(type) { if (!appData) return; const t = type === 'transcript' ? appData.transcript : document.getElementById('summaryDisplay').textContent; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain' })); a.download = `edusense_${type}_${Date.now()}.txt`; a.click(); }
+    async function exportPDF() { if (!appData) return; const btn = event.target; const orig = btn.textContent; btn.textContent = '⏳ Generating…'; btn.disabled = true; try { const res = await fetch('/api/export-pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ transcript: appData.transcript, summary_english: appData.summary_english, vocabulary: appData.vocabulary, mcqs: appData.mcqs }) }); if (!res.ok) throw new Error((await res.json()).error); const blob = await res.blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'edusense_notes.pdf'; a.click(); } catch (e) { alert('PDF Error: ' + e.message); } btn.textContent = orig; btn.disabled = false; }
+
+    // ── Webcam (study session only) ──
+    async function startWebcam() {
+      try {
+        webcamStream = await navigator.mediaDevices.getUserMedia({ video: { width: 200, height: 150 } });
+        const v = document.getElementById('webcamFeed'); v.srcObject = webcamStream; v.muted = true; v.play();
+        attentionReadings = [];
+        document.getElementById('startCamBtn').textContent = '📷 Running…'; document.getElementById('startCamBtn').disabled = true;
+        captureInterval = setInterval(() => {
+          const vid = document.getElementById('webcamFeed'); const c = document.getElementById('snapCanvas'); const ctx = c.getContext('2d');
+          ctx.drawImage(vid, 0, 0, 200, 150); socket.emit('frame', { frame: c.toDataURL('image/jpeg', 0.6) });
+        }, 1500);
+      } catch (e) { document.getElementById('alertMsg').textContent = '⚠️ Camera denied: ' + e.message; }
+    }
+    function stopWebcam() { clearInterval(captureInterval); if (webcamStream) webcamStream.getTracks().forEach(t => t.stop()); document.getElementById('startCamBtn').textContent = '📷 Start Monitor'; document.getElementById('startCamBtn').disabled = false; document.getElementById('webcamFeed').srcObject = null; }
+
+    socket.on('emotion_result', data => {
+      if (data.error) return;
+      const score = data.attention_score || 0; attentionReadings.push(score);
+      const bar = document.getElementById('attentionBar'); bar.style.width = score + '%'; bar.style.background = score > 70 ? 'var(--emerald)' : score > 40 ? 'var(--amber)' : 'var(--rose)';
+      document.getElementById('attentionScore').textContent = score + '%';
+      document.getElementById('emotionLabel').textContent = data.emotion_label || '—'; document.getElementById('emotionLabel').style.color = data.emotion_color || '#fff';
+      document.getElementById('alertMsg').textContent = data.alert ? data.alert_msg : '';
+      document.getElementById('readingCount').textContent = attentionReadings.length;
+      const avg = Math.round(attentionReadings.reduce((a, b) => a + b, 0) / attentionReadings.length); document.getElementById('avgAttention').textContent = avg + '%';
+      if (data.all_scores) { document.getElementById('emotionChart').innerHTML = Object.entries(data.all_scores).map(([em, sc]) => `<div class="emotion-mini-row"><span style="width:60px">${em}</span><div class="em-track"><div class="em-fill" style="width:${sc}%"></div></div><span>${sc.toFixed(0)}%</span></div>`).join(''); }
+      if (data.emotion) document.getElementById('peakEmotion').textContent = data.emotion;
+    });
+
+    // ── Vocab ──
+    function renderVocab() { const grid = document.getElementById('vocabGrid'); grid.innerHTML = ''; const now = Date.now(); (appData.vocabulary || []).forEach(v => { const sd = sm2Data[v.word] || { n: 0, due: 0 }; const bc = sd.n === 0 ? 'sm2-new' : sd.due <= now ? 'sm2-review' : 'sm2-learned'; const bl = sd.n === 0 ? 'New' : sd.due <= now ? 'Review' : 'Learned'; const c = document.createElement('div'); c.className = 'vocab-card'; c.innerHTML = `<span class="sm2-badge ${bc}">${bl}</span><div class="vocab-word">${v.word}</div><div class="vocab-meaning">${v.meaning}</div><div class="vocab-explanation">${v.explanation}</div><div class="vocab-example">💡 "${v.example_sentence}"</div><div style="font-size:0.68rem;color:var(--muted);margin-top:5px">Tap to expand ▼</div>`; c.onclick = () => c.classList.toggle('expanded'); grid.appendChild(c); }); }
+    function toggleFlashcard() { document.getElementById('flashcardToggle').textContent = document.getElementById('flashcardToggle').textContent.includes('🃏') ? '📖 Normal' : '🃏 Flashcard'; renderVocab(); }
+
+    // ── Battle Mode ──
+    async function startBattle() { if (!appData || !appData.vocabulary || appData.vocabulary.length < 4) { showAlert('Process a lecture first.'); return; } document.getElementById('battlePanel').style.display = 'block'; document.getElementById('battlePanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); try { const res = await fetch('/api/vocab-battle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ words: appData.vocabulary }) }); const json = await res.json(); if (!json.success) throw new Error(json.error); battleData = json.battle.rounds; battleRound = 0; battleScore = 0; document.getElementById('battleScore').textContent = '0'; showBattleRound(); } catch (e) { showAlert('Battle error: ' + e.message); } }
+    function showBattleRound() { if (!battleData || battleRound >= battleData.length) { endBattle(); return; } const rd = battleData[battleRound]; document.getElementById('battleRound').textContent = battleRound + 1; document.getElementById('battleWord').textContent = rd.word || '—'; document.getElementById('battleResult').textContent = ''; document.getElementById('battleOptions').innerHTML = (rd.options || []).map((o, i) => { const l = ['A', 'B', 'C', 'D'][i]; return `<button class="option-btn" onclick="battleAnswer('${l}','${rd.correct || 'A'}','${rd.points || 100}')"><span class="opt-letter">${l}</span>${o}</button>`; }).join(''); clearInterval(battleTI); battleSecs = rd.time_limit || 15; const te = document.getElementById('battleTimer'); te.style.display = 'block'; te.textContent = battleSecs; battleTI = setInterval(() => { battleSecs--; te.textContent = battleSecs; if (battleSecs <= 0) { clearInterval(battleTI); battleAnswer('TIMEOUT', rd.correct || 'A', rd.points || 100); } }, 1000); }
+    function battleAnswer(chosen, correct, pts) { clearInterval(battleTI); document.getElementById('battleTimer').style.display = 'none'; document.getElementById('battleOptions').querySelectorAll('.option-btn').forEach((btn, i) => { btn.disabled = true; const l = ['A', 'B', 'C', 'D'][i]; if (l === correct) btn.classList.add('correct'); else if (l === chosen && chosen !== correct) btn.classList.add('wrong'); }); const ok = chosen === correct; const earned = ok ? Math.max(10, Math.round(pts * (battleSecs / 15 + 0.5))) : 0; battleScore += earned; document.getElementById('battleScore').textContent = battleScore; document.getElementById('battleResult').textContent = ok ? `✅ Correct! +${earned} pts` : `❌ Wrong. Correct: ${correct}`; document.getElementById('battleResult').style.color = ok ? 'var(--emerald)' : 'var(--rose)'; battleRound++; setTimeout(() => showBattleRound(), 1800); }
+    function endBattle() { document.getElementById('battleWord').textContent = '🏆 Battle Complete!'; document.getElementById('battlePtsLabel').textContent = `Final: ${battleScore} pts · ${battleRound} rounds`; document.getElementById('battleOptions').innerHTML = `<button class="nav-btn primary" onclick="startBattle()">🔄 Play Again</button>`; document.getElementById('battleTimer').style.display = 'none'; }
+
+    // ── Quiz ──
+    function renderQuiz(mcqs) { const list = mcqs || appData?.mcqs || []; const cont = document.getElementById('questionsContainer'); cont.innerHTML = ''; answers = {}; currentQuestion = 0; responseTimes = []; hesitations = 0; qStartTimes = {}; list.forEach((q, i) => { const card = document.createElement('div'); card.className = 'question-card' + (i === 0 ? ' active' : ''); card.id = 'q-' + i; const opts = q.options.map((o, oi) => { const l = ['A', 'B', 'C', 'D'][oi]; return `<button class="option-btn" id="opt-${i}-${l}" onclick="selectAnswer(${i},'${l}','${q.correct}')"><span class="opt-letter">${l}</span>${o}</button>`; }).join(''); card.innerHTML = `<div style="font-size:0.71rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--violet);margin-bottom:6px">Question ${i + 1} of ${list.length}</div><div class="question-text">${q.question}</div><div class="options-grid">${opts}</div><div class="exp-box" id="exp-${i}"><div style="color:var(--cyan);font-weight:700;font-size:0.73rem;text-transform:uppercase;margin-bottom:3px">💡 Explanation</div>${q.explanation}</div>`; cont.appendChild(card); }); document.getElementById('scoreboard').classList.remove('show'); document.getElementById('navRow').style.display = ''; updateQuizUI(); qStartTimes[0] = Date.now(); if (timerEnabled) startTimer(); }
+    function selectAnswer(qi, chosen, correct) { if (answers[qi] !== undefined) return; const elapsed = (Date.now() - (qStartTimes[qi] || Date.now())) / 1000; responseTimes.push(Math.min(elapsed, 60)); answers[qi] = chosen; stopTimer();['A', 'B', 'C', 'D'].forEach(l => { const btn = document.getElementById(`opt-${qi}-${l}`); if (!btn) return; btn.disabled = true; if (l === correct) btn.classList.add('correct'); else if (l === chosen && chosen !== correct) btn.classList.add('wrong'); }); document.getElementById('exp-' + qi).classList.add('show'); document.getElementById('nextBtn').disabled = false; const cc = Object.entries(answers).filter(([i, a]) => a === (appData.mcqs[i]?.correct)).length; document.getElementById('scoreBadge').textContent = `Score: ${cc}/${appData.mcqs.length}`; if (chosen !== correct) { const kw = (appData.analytics?.top_keywords || []).map(k => k[0]); const t = kw[qi % kw.length] || 'General'; wrongTopics[t] = (wrongTopics[t] || 0) + 1; localStorage.setItem('edu_wrong', JSON.stringify(wrongTopics)); } if (timerEnabled) startTimer(); }
+    function nextQ() { const total = (appData?.mcqs || []).length; if (currentQuestion < total - 1) { document.getElementById('q-' + currentQuestion).classList.remove('active'); currentQuestion++; document.getElementById('q-' + currentQuestion).classList.add('active'); qStartTimes[currentQuestion] = Date.now(); updateQuizUI(); if (timerEnabled) startTimer(); } else showScoreboard(); }
+    function prevQ() { if (currentQuestion > 0) { hesitations++; document.getElementById('q-' + currentQuestion).classList.remove('active'); currentQuestion--; document.getElementById('q-' + currentQuestion).classList.add('active'); updateQuizUI(); } }
+    function updateQuizUI() { const total = (appData?.mcqs || []).length; document.getElementById('progressBarFill').style.width = ((currentQuestion + 1) / total * 100) + '%'; document.getElementById('quizProgress').textContent = `Q ${currentQuestion + 1} of ${total}`; document.getElementById('prevBtn').style.display = currentQuestion > 0 ? 'inline-flex' : 'none'; document.getElementById('nextBtn').disabled = answers[currentQuestion] === undefined; document.getElementById('nextBtn').textContent = currentQuestion === total - 1 ? '🏁 Finish' : 'Next →'; }
+    function showScoreboard() { stopTimer(); document.querySelectorAll('.question-card').forEach(c => c.style.display = 'none'); document.getElementById('navRow').style.display = 'none'; const total = (appData?.mcqs || []).length; const correct = Object.entries(answers).filter(([i, a]) => a === (appData.mcqs[i]?.correct)).length; const pct = Math.round(correct / total * 100); lastScore = pct; document.getElementById('correctCount').textContent = correct; document.getElementById('wrongCount').textContent = total - correct; document.getElementById('scorePercent').textContent = pct + '%'; document.getElementById('scoreRingFill').style.strokeDashoffset = 358 - (pct / 100 * 358); const labels = pct === 100 ? ['🏆 Perfect!', 'Every single answer correct!'] : pct >= 80 ? ['🌟 Excellent!', 'Great understanding!'] : pct >= 60 ? ['👍 Good!', 'Keep practising!'] : pct >= 40 ? ['📖 Keep Studying', 'Review and retry!'] : ['💪 Keep Going!', 'Don\'t give up!']; document.getElementById('scoreLabel').textContent = labels[0]; document.getElementById('scoreSublabel').textContent = labels[1]; document.getElementById('adaptiveLabel').innerHTML = pct < 40 ? `Score <strong>${pct}%</strong> — try <strong>Easy</strong> quiz next` : pct > 75 ? `Score <strong>${pct}%</strong> — try <strong>Hard</strong> challenge` : ` Score <strong>${pct}%</strong> — try <strong>Medium</strong> quiz`; document.getElementById('scoreboard').classList.add('show'); saveSession(); progressHistory.push({ date: new Date().toLocaleDateString(), score: pct, correct, total }); if (progressHistory.length > 20) progressHistory.shift(); localStorage.setItem('edu_progress', JSON.stringify(progressHistory)); const today = new Date().toDateString(); if (lastDate !== today) { currentStreak = lastDate === new Date(Date.now() - 86400000).toDateString() ? currentStreak + 1 : 1; lastDate = today; totalSessions++; } localStorage.setItem('edu_streak', JSON.stringify({ streak: currentStreak, total: totalSessions, lastDate })); document.getElementById('streakNum').textContent = currentStreak; document.getElementById('totalSessions').textContent = totalSessions; setTimeout(() => analyzeCognitiveLoad(), 600); }
+    function retakeQuiz() { renderQuiz(); }
+    async function loadAdaptiveQuiz() { const btn = document.getElementById('adaptiveBtn'); const total = (appData?.mcqs || []).length; const correct = Object.entries(answers).filter(([i, a]) => a === (appData.mcqs[i]?.correct)).length; btn.disabled = true; btn.textContent = 'Generating…'; try { const res = await fetch('/api/regenerate-mcq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ transcript: appData.transcript, score_pct: Math.round(correct / total * 100) }) }); const json = await res.json(); if (json.success) { appData.mcqs = json.mcqs; renderQuiz(); } } catch (e) { alert('Could not generate quiz.'); } btn.disabled = false; btn.textContent = '🎯 Adaptive Quiz'; }
+    function toggleTimer() { timerEnabled = !timerEnabled; document.getElementById('timerToggle').textContent = timerEnabled ? '⏱ Timer On' : '⏱ Timer Off'; document.getElementById('timerBadge').style.display = timerEnabled ? '' : 'none'; if (timerEnabled) startTimer(); else stopTimer(); }
+    function startTimer() { stopTimer(); timerSecs = 30; updateTimerDisp(); timerInterval = setInterval(() => { timerSecs--; updateTimerDisp(); if (timerSecs <= 0) { stopTimer(); if (answers[currentQuestion] === undefined) { answers[currentQuestion] = 'TIMEOUT'; document.getElementById('nextBtn').disabled = false; } } }, 1000); }
+    function stopTimer() { clearInterval(timerInterval); timerInterval = null; document.getElementById('timerBadge')?.classList.remove('warn'); }
+    function updateTimerDisp() { document.getElementById('timerVal').textContent = timerSecs; if (timerSecs <= 10) document.getElementById('timerBadge').classList.add('warn'); else document.getElementById('timerBadge').classList.remove('warn'); }
+
+    // ── Cognitive Load ──
+    async function analyzeCognitiveLoad() { if (responseTimes.length === 0) { document.getElementById('cogRecs').textContent = 'Complete the quiz first.'; return; } const accuracy = Object.entries(answers).map(([i, a]) => a === (appData?.mcqs[i]?.correct) ? 1 : 0); try { const res = await fetch('/api/cognitive-load', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ response_times: responseTimes, accuracy, hesitations }) }); const json = await res.json(); if (!json.success) return; const { load_score, load_level, avg_response_time, accuracy: acc, recommendations } = json; document.getElementById('cogScore').textContent = load_score; document.getElementById('cogLevel').textContent = load_level; document.getElementById('cogLevel').style.color = load_score < 35 ? 'var(--emerald)' : load_score < 65 ? 'var(--amber)' : load_score < 85 ? 'var(--rose)' : '#dc2626'; document.getElementById('cogCircle').style.strokeDashoffset = 295 - (load_score / 100 * 295); document.getElementById('cogTimeFill').style.width = Math.min(100, avg_response_time / 30 * 100) + '%'; document.getElementById('cogTimeVal').textContent = avg_response_time + 's avg'; document.getElementById('cogAccFill').style.width = acc + '%'; document.getElementById('cogAccVal').textContent = acc + '% accuracy'; document.getElementById('cogRecs').innerHTML = recommendations.map(r => `<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:4px"><span style="color:var(--amber)">▸</span>${r}</div>`).join(''); } catch (e) { console.error('Cognitive load error', e); } }
+    function resetCognitiveData() { responseTimes = []; hesitations = 0; qStartTimes = {}; document.getElementById('cogScore').textContent = '—'; document.getElementById('cogLevel').textContent = 'Waiting…'; document.getElementById('cogCircle').style.strokeDashoffset = 295; document.getElementById('cogTimeFill').style.width = '0%'; document.getElementById('cogAccFill').style.width = '0%'; document.getElementById('cogTimeVal').textContent = '—'; document.getElementById('cogAccVal').textContent = '—'; document.getElementById('cogRecs').textContent = 'Complete the quiz to see your cognitive load analysis.'; }
+
+    // ── Chat / Socratic ──
+    function setChatMode(mode, btn) { chatMode = mode; document.querySelectorAll('.chat-mode-row .btn-sm').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.getElementById('socraticBar').style.display = mode === 'socratic' ? 'block' : 'none'; document.getElementById('tutorDesc').textContent = mode === 'socratic' ? 'Socratic mode: AI guides you to discover answers yourself.' : 'AI answers directly from your lecture transcript.'; document.getElementById('socraticHints').style.display = mode === 'socratic' ? 'block' : 'none'; }
+    async function sendChat() { const inp = document.getElementById('chatInput'); const msg = inp.value.trim(); if (!msg || !appData) return; lastChatTopic = msg; inp.value = ''; const win = document.getElementById('chatWindow'); const ub = document.createElement('div'); ub.className = 'chat-msg user'; ub.textContent = msg; win.appendChild(ub); const ab = document.createElement('div'); ab.className = 'chat-msg ' + (chatMode === 'socratic' ? 'socratic' : 'ai'); ab.textContent = '…'; win.appendChild(ab); win.scrollTop = win.scrollHeight; document.getElementById('chatSendBtn').disabled = true; try { const res = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: msg, transcript: appData.transcript, mode: chatMode }) }); const json = await res.json(); ab.textContent = json.answer || 'Sorry, I could not answer that.'; } catch (e) { ab.textContent = '⚠️ Could not connect.'; } win.scrollTop = win.scrollHeight; document.getElementById('chatSendBtn').disabled = false; }
+    async function getSocraticHint(level) { if (!appData || !lastChatTopic) { showAlert('Ask a question first in Socratic mode.'); return; } const win = document.getElementById('chatWindow'); const hb = document.createElement('div'); hb.className = 'chat-msg socratic'; hb.textContent = '💡 Getting hint…'; win.appendChild(hb); win.scrollTop = win.scrollHeight; try { const res = await fetch('/api/socratic-hint', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ transcript: appData.transcript, topic: lastChatTopic, level }) }); const json = await res.json(); hb.textContent = (level === 3 ? '🌳 Revelation: ' : '💡 Hint ' + level + ': ') + json.hint; } catch (e) { hb.textContent = '⚠️ Could not get hint.'; } win.scrollTop = win.scrollHeight; }
+
+    // ── Mind Map ──
+    function renderMindMap() { if (!appData) return; const canvas = document.getElementById('mindMapCanvas'); const svg = document.getElementById('mmSvg'); canvas.querySelectorAll('.mm-node').forEach(n => n.remove()); svg.innerHTML = ''; const W = canvas.offsetWidth || 600, H = 360; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); const kw = (appData.analytics?.top_keywords || []).slice(0, 8).map(k => k[0]); const cx = W / 2, cy = H / 2; const nodes = []; makeNode(appData.summary_english?.split(' ').slice(0, 3).join(' ') || 'Main Topic', 'center', cx, cy, canvas); nodes.push({ x: cx, y: cy }); kw.slice(0, 5).forEach((k, i) => { const angle = (i / 5) * 2 * Math.PI - Math.PI / 2, r = 130; const x = cx + r * Math.cos(angle), y = cy + r * Math.sin(angle); makeNode(k, 'secondary', x, y, canvas); nodes.push({ x, y, px: cx, py: cy }); }); nodes.filter(n => n.px != null).forEach(n => { const line = document.createElementNS('http://www.w3.org/2000/svg', 'line'); line.setAttribute('x1', n.px); line.setAttribute('y1', n.py); line.setAttribute('x2', n.x); line.setAttribute('y2', n.y); line.setAttribute('stroke', 'rgba(124,111,255,0.35)'); line.setAttribute('stroke-width', '1.5'); svg.appendChild(line); }); }
+    function makeNode(text, type, x, y, canvas) { const el = document.createElement('div'); el.className = 'mm-node'; const s = { center: 'background:linear-gradient(135deg,#7c6fff,#00d4ff);color:#fff;padding:10px 20px;font-size:0.86rem;font-weight:700', secondary: 'background:rgba(124,111,255,0.15);border:1px solid rgba(124,111,255,0.35);color:#fff;padding:7px 14px;font-size:0.78rem' }; el.style.cssText = `position:absolute;border-radius:20px;white-space:nowrap;cursor:pointer;box-shadow:0 3px 14px rgba(0,0,0,0.4);z-index:2;${s[type] || s.secondary}`; el.textContent = text; canvas.appendChild(el); requestAnimationFrame(() => { el.style.left = (x - el.offsetWidth / 2) + 'px'; el.style.top = (y - el.offsetHeight / 2) + 'px'; }); return el; }
+    function downloadMindMap() { const svg = document.getElementById('mindMapCanvas').querySelector('svg'); const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mindmap.svg'; a.click(); }
+
+    // ── Exam Predictor ──
+    async function runExamPredictor() { const btn = document.getElementById('predictBtn'); const st = document.getElementById('syllabusText').value.trim(); const pf = document.getElementById('syllabusPDF').files[0]; if (!st && !pf) { showAlert('Please upload a syllabus PDF or paste text.'); return; } btn.textContent = '🔮 Predicting…'; btn.disabled = true; try { let res; if (pf) { const fd = new FormData(); fd.append('syllabus_pdf', pf); if (appData) fd.append('transcript', appData.transcript || ''); res = await fetch('/api/predict-exam', { method: 'POST', body: fd }); } else { res = await fetch('/api/predict-exam', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ syllabus_text: st, transcript: appData?.transcript || '' }) }); } const json = await res.json(); if (!json.success) throw new Error(json.error); renderExamPredictions(json.prediction); } catch (e) { showAlert('Predictor error: ' + e.message); } btn.textContent = '🔮 Predict Exam Questions'; btn.disabled = false; }
+    function renderExamPredictions(pred) { document.getElementById('predictionResults').innerHTML = `<div style="background:linear-gradient(135deg,rgba(124,111,255,0.15),rgba(0,212,255,0.1));border:1px solid rgba(124,111,255,0.3);border-radius:14px;padding:16px;margin-bottom:16px"><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;color:var(--cyan);margin-bottom:8px">🔥 Hot Topics</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${(pred.hot_topics || []).map(t => `<span style="background:rgba(255,178,36,0.12);border:1px solid rgba(255,178,36,0.35);color:var(--amber);padding:3px 12px;border-radius:20px;font-size:0.79rem;font-weight:700">${t}</span>`).join('')}</div><div style="font-size:0.84rem;color:var(--muted);margin-bottom:5px">📋 ${pred.exam_pattern_prediction || ''}</div><div style="font-size:0.84rem;color:var(--amber);font-weight:700">🎯 Priority: ${pred.study_priority || ''}</div></div>${(pred.predicted_questions || []).map((q, i) => `<div class="pred-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px;gap:8px"><div style="font-weight:700;color:#fff;font-size:0.9rem;flex:1">Q${i + 1}. ${q.question}</div><div style="display:flex;gap:5px;flex-shrink:0"><span class="prob-badge prob-${q.probability}">${q.probability} ${q.probability_score}%</span><span style="background:var(--violet-dim);color:var(--violet);padding:2px 10px;border-radius:20px;font-size:0.73rem;font-weight:700">${q.question_type || ''}</span></div></div><div style="font-size:0.77rem;color:var(--muted);margin-bottom:4px">📚 ${q.topic || ''} | Bloom: ${q.bloom_level || ''} | Unit: ${q.unit || ''}</div><div style="font-size:0.82rem;color:rgba(240,242,255,0.6);margin-bottom:4px">💡 ${q.reason || ''}</div><div style="font-size:0.82rem;color:var(--violet);font-style:italic">✏️ ${q.answer_hint || ''}</div></div>`).join('')}`; }
+
+    // ── Learning Path ──
+    async function generateLearningPath() { if (!appData) { showAlert('Process a lecture first.'); return; } const btn = document.getElementById('pathBtn'); btn.textContent = '⏳ Generating…'; btn.disabled = true; try { const res = await fetch('/api/learning-path', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ transcript: appData.transcript, wrong_topics: wrongTopics, score_history: progressHistory, student_name: document.getElementById('studentName').value || 'Student' }) }); const json = await res.json(); if (!json.success) throw new Error(json.error); renderLearningPath(json.learning_path); } catch (e) { showAlert('Error: ' + e.message); } btn.textContent = '🗺️ Generate 7-Day Study Plan'; btn.disabled = false; }
+    function renderLearningPath(lp) { const cols = ['#7c6fff', '#6b7fef', '#5a8ddf', '#00b4cf', '#00c4af', '#00d490', '#00e470']; document.getElementById('learningPathResults').innerHTML = `<div style="background:var(--violet-dim);border:1px solid rgba(124,111,255,0.2);border-radius:14px;padding:16px;margin-bottom:14px"><div style="display:flex;gap:18px;flex-wrap:wrap"><div><span style="font-size:0.77rem;color:var(--muted)">Level</span><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;color:#fff">${lp.student_level || ''}</div></div><div><span style="font-size:0.77rem;color:var(--muted)">Style</span><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;color:#fff">${lp.learning_style_recommendation || ''}</div></div><div><span style="font-size:0.77rem;color:var(--muted)">Main Gap</span><div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;color:var(--rose)">${lp.overall_weakness || ''}</div></div></div><div style="margin-top:10px;font-style:italic;color:var(--amber);font-size:0.86rem">💬 "${lp.motivational_message || ''}"</div></div>${(lp.daily_plan || []).map((d, i) => `<div class="day-card" style="border-left-color:${cols[i] || 'var(--violet)'}"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="background:${cols[i]};color:#fff;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1rem;flex-shrink:0">D${d.day}</div><div><div style="font-family:'Bricolage Grotesque',sans-serif;font-size:0.95rem;font-weight:700;color:#fff">${d.title || ''}</div><div style="font-size:0.76rem;color:var(--muted)">${d.theme || ''} · ${d.estimated_time || ''} · ${d.technique || ''}</div></div></div><div style="font-size:0.82rem;font-weight:700;color:#fff;margin-bottom:5px">📚 ${d.focus_topic || ''}</div>${(d.tasks || []).map(t => `<div style="font-size:0.83rem;color:rgba(240,242,255,0.62);padding:2px 0;display:flex;align-items:flex-start;gap:6px"><span style="color:${cols[i]}">▸</span>${t}</div>`).join('')}<div style="margin-top:7px;font-size:0.79rem;color:var(--violet);font-style:italic">🎯 ${d.goal || ''}</div><div style="font-size:0.79rem;color:var(--muted);margin-top:3px">❓ ${d.self_test || ''}</div></div>`).join('')}`; }
+
+    // ── AI Detector ──
+    async function runAIDetector() { const text = document.getElementById('detectText').value.trim(); if (!text || text.length < 50) { showAlert('Please paste at least 50 characters.'); return; } const btn = document.getElementById('detectBtn'); btn.textContent = '🕵️ Analysing…'; btn.disabled = true; try { const res = await fetch('/api/detect-ai-content', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }); const json = await res.json(); if (!json.success) throw new Error(json.error); renderDetection(json.detection); } catch (e) { showAlert('Detection error: ' + e.message); } btn.textContent = '🕵️ Detect AI Content'; btn.disabled = false; }
+    function renderDetection(d) { const vc = { 'AI-Generated': 'verdict-AI', 'Human-Written': 'verdict-Human', 'Mixed': 'verdict-Mixed', 'Uncertain': 'verdict-Uncertain' }[d.verdict] || 'verdict-Uncertain'; const ic = { 'AI-Generated': '🤖', 'Human-Written': '👤', 'Mixed': '⚖️', 'Uncertain': '❓' }; document.getElementById('detectionResults').innerHTML = `<div class="verdict-box ${vc}"><div style="font-size:2.2rem">${ic[d.verdict] || '❓'}</div><div style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.3rem;font-weight:800;margin:6px 0;color:#fff">${d.verdict}</div><div style="font-size:0.84rem;color:var(--muted)">Confidence: <strong style="color:#fff">${d.confidence}</strong></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px"><div style="background:rgba(255,77,109,0.08);border:1px solid rgba(255,77,109,0.25);border-radius:12px;padding:12px"><div style="font-size:0.77rem;color:var(--rose);font-weight:700;margin-bottom:5px">🤖 AI Probability</div><div style="background:rgba(255,255,255,0.07);border-radius:6px;height:9px;overflow:hidden;margin-bottom:4px"><div style="width:${d.ai_probability || 0}%;height:100%;background:var(--rose);border-radius:6px"></div></div><div style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.1rem;font-weight:800;color:var(--rose)">${d.ai_probability || 0}%</div></div><div style="background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.25);border-radius:12px;padding:12px"><div style="font-size:0.77rem;color:var(--emerald);font-weight:700;margin-bottom:5px">👤 Human Probability</div><div style="background:rgba(255,255,255,0.07);border-radius:6px;height:9px;overflow:hidden;margin-bottom:4px"><div style="width:${d.human_probability || 0}%;height:100%;background:var(--emerald);border-radius:6px"></div></div><div style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.1rem;font-weight:800;color:var(--emerald)">${d.human_probability || 0}%</div></div></div><div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;font-size:0.84rem;color:rgba(240,242,255,0.7);line-height:1.7">${d.detailed_reason || ''}</div>${(d.indicators || []).map(ind => `<div class="indicator-card"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-weight:700;color:${ind.type === 'AI' ? 'var(--rose)' : 'var(--emerald)'}">${ind.type === 'AI' ? '🤖' : '👤'} ${ind.indicator}</span><span style="font-size:0.72rem;color:var(--muted)">${ind.severity || ''}</span></div><div style="font-size:0.8rem;color:var(--muted)">${ind.explanation || ''}</div></div>`).join('')}<div style="margin-top:12px;background:var(--violet-dim);border-radius:12px;padding:12px;font-size:0.83rem;color:var(--violet)"><strong>Recommendation:</strong> ${d.recommendation || ''}</div>`; }
+
+    // ── Concept Gap ──
+    async function runConceptGap() { if (!appData) { showAlert('Process a lecture first.'); return; } const notes = document.getElementById('studentNotes').value.trim(); if (!notes) { showAlert('Please write what you understood.'); return; } const btn = document.getElementById('gapBtn'); btn.textContent = '🔍 Analysing…'; btn.disabled = true; try { const res = await fetch('/api/concept-gap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ transcript: appData.transcript, student_notes: notes }) }); const json = await res.json(); if (!json.success) throw new Error(json.error); renderGap(json.gap_analysis); } catch (e) { showAlert('Error: ' + e.message); } btn.textContent = '🔍 Analyse My Understanding'; btn.disabled = false; }
+    function renderGap(g) { const gc = { A: 'var(--emerald)', B: '#84cc16', C: 'var(--amber)', D: '#f97316', F: 'var(--rose)' }[g.grade] || 'var(--violet)'; document.getElementById('gapResults').innerHTML = `<div style="display:flex;align-items:center;gap:18px;margin-bottom:16px;flex-wrap:wrap"><div style="width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid ${gc};color:${gc};font-family:'Bricolage Grotesque',sans-serif;font-size:2rem;font-weight:800">${g.overall_comprehension || 0}%</div><div><div style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.2rem;font-weight:800;color:#fff">Grade: <span style="color:${gc}">${g.grade || ''}</span></div><div style="font-size:0.84rem;color:rgba(240,242,255,0.65);max-width:400px;line-height:1.65">${g.feedback || ''}</div></div></div><div style="margin-bottom:12px"><div style="font-size:0.86rem;font-weight:700;color:var(--emerald);margin-bottom:6px">✅ Mastered</div>${(g.mastered_concepts || []).map(c => `<div class="gap-card gap-mastered" style="padding:8px 12px;margin-bottom:5px;font-size:0.83rem;color:var(--emerald)">✓ ${c}</div>`).join('')}</div><div style="margin-bottom:12px"><div style="font-size:0.86rem;font-weight:700;color:var(--rose);margin-bottom:6px">❌ Missed</div>${(g.missed_concepts || []).map(mc => `<div class="gap-card gap-missed"><div style="font-weight:700;color:var(--rose);margin-bottom:4px">${mc.concept} <span style="font-size:0.72rem;background:rgba(255,77,109,0.12);padding:2px 8px;border-radius:20px">${mc.importance}</span></div><div style="font-size:0.81rem;color:var(--muted);margin-bottom:3px">You wrote: "${mc.what_student_said}"</div><div style="font-size:0.81rem;color:rgba(240,242,255,0.72);margin-bottom:3px">✅ ${mc.correct_explanation}</div><div style="font-size:0.81rem;color:var(--violet);font-style:italic">📖 ${mc.suggested_resource}</div></div>`).join('')}</div><div><div style="font-size:0.86rem;font-weight:700;color:var(--amber);margin-bottom:6px">⚠️ Misconceptions</div>${(g.misconceptions || []).map(m => `<div class="gap-card gap-mis"><div style="font-size:0.83rem;color:var(--amber);font-weight:700">✗ ${m.misconception}</div><div style="font-size:0.81rem;color:var(--emerald);margin-top:3px">✓ ${m.correction}</div></div>`).join('')}</div><div style="background:var(--violet-dim);border-radius:12px;padding:14px;margin-top:12px"><div style="font-size:0.84rem;font-weight:700;color:#fff;margin-bottom:6px">🚀 Next Steps</div>${(g.next_steps || []).map((s, i) => `<div style="font-size:0.82rem;color:rgba(240,242,255,0.62);padding:2px 0"><strong style="color:var(--cyan)">${i + 1}.</strong> ${s}</div>`).join('')}</div>`; }
+
+    // ── Progress ──
+    function renderProgress() { const bars = document.getElementById('progressChart'); if (!progressHistory.length) { bars.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;margin:auto">No sessions yet</div>'; return; } const recent = progressHistory.slice(-10); const max = Math.max(...recent.map(s => s.score), 1); bars.innerHTML = recent.map(s => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;height:100%;justify-content:flex-end"><div style="font-size:0.66rem;font-weight:700;color:var(--cyan)">${s.score}%</div><div style="width:100%;border-radius:4px 4px 0 0;height:${Math.round(s.score / max * 80)}%;background:${s.score >= 75 ? 'linear-gradient(180deg,var(--emerald),#059669)' : s.score >= 50 ? 'linear-gradient(180deg,var(--amber),#b45309)' : 'linear-gradient(180deg,var(--rose),#991b1b)'};min-height:4px"></div><div style="font-size:0.6rem;color:var(--muted);text-align:center">${s.date}</div></div>`).join(''); }
+    function clearProgress() { if (!confirm('Clear all progress?')) return; progressHistory = []; wrongTopics = []; localStorage.removeItem('edu_progress'); localStorage.removeItem('edu_wrong'); renderProgress(); }
+
+    // ── Live Summarizer ──
+    async function processLiveChunk() { const chunk = document.getElementById('liveChunkText').value.trim(); if (!chunk || chunk.length < 30) { showAlert('Please enter at least 30 words.'); return; } const btn = document.getElementById('liveChunkBtn'); btn.textContent = '📡 Processing…'; btn.disabled = true; try { const res = await fetch('/api/live-summarize', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chunk, context: liveCtx }) }); const json = await res.json(); if (!json.success) throw new Error(json.error); liveCtx += '\n' + chunk; liveAccum += '\n' + chunk; document.getElementById('liveAccumulated').textContent = liveAccum.slice(-600) + '…'; document.getElementById('liveFullBtn').disabled = false; const area = document.getElementById('liveResultsArea'); const card = document.createElement('div'); card.className = 'live-chunk-card'; card.innerHTML = `<div style="font-size:0.71rem;color:var(--emerald);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:7px">📡 Chunk ${area.children.length + 1}</div><div style="font-size:0.87rem;font-weight:600;color:#fff;margin-bottom:5px">📝 ${json.result.chunk_summary}</div><div style="font-size:0.81rem;color:var(--amber)">🔑 <strong>${json.result.key_term}</strong>: ${json.result.key_definition}</div><div style="font-size:0.79rem;color:var(--violet);margin-top:5px;font-style:italic">❓ ${json.result.check_question}</div>`; area.insertBefore(card, area.firstChild); document.getElementById('liveChunkText').value = ''; } catch (e) { showAlert('Error: ' + e.message); } btn.textContent = '📡 Process This Chunk'; btn.disabled = false; }
+    function clearLiveContext() { liveCtx = ''; liveAccum = ''; document.getElementById('liveResultsArea').innerHTML = ''; document.getElementById('liveAccumulated').textContent = ''; document.getElementById('liveFullBtn').disabled = true; }
+    async function processFullLiveTranscript() { if (!liveAccum.trim()) { showAlert('No accumulated transcript yet.'); return; } document.getElementById('transcriptText').value = liveAccum; switchTab('transcript'); await processContent(); }
+
+    // ── Save session ──
+    async function saveSession() { const data = { student_name: document.getElementById('studentName')?.value || 'Anonymous', topic: appData?.summary_english?.split(' ').slice(0, 5).join(' ') + '…', difficulty: selectedDiff, quiz_score: lastScore, engagement_score: appData?.analytics?.difficulty_score || 0, word_count: appData?.analytics?.word_count || 0, attention_avg: attentionReadings.length > 0 ? Math.round(attentionReadings.reduce((a, b) => a + b, 0) / attentionReadings.length) : 0, language_used: currentLang, cognitive_load: parseInt(document.getElementById('cogScore').textContent) || 0 }; try { await fetch('/api/save-session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); } catch (e) { console.error('Save session failed', e); } }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>EduSense AI — HOD Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #050d2a;
+      --navy2: #0d1b4b;
+      --indigo: #2d3a8c;
+      --violet: #6b73c8;
+      --gold: #d4af37;
+      --gold2: #f0d060;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --surface: rgba(255,255,255,0.05);
+      --surface2: rgba(255,255,255,0.09);
+      --border: rgba(255,255,255,0.1);
+      --text: rgba(255,255,255,0.9);
+      --muted: rgba(255,255,255,0.5);
+    }
+    * { margin:0; padding:0; box-sizing:border-box }
+    html { scroll-behavior:smooth }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+      background: var(--navy);
+      background-image:
+        radial-gradient(ellipse 70% 50% at 20% 0%, rgba(45,58,140,0.4) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 100%, rgba(107,115,200,0.2) 0%, transparent 60%);
+      padding: 22px 16px 60px;
+      color: var(--text);
+    }
+    .container { max-width: 1280px; margin: 0 auto }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(10px);
+    }
+
+    /* ── Header ── */
+    .hod-header {
+      background: linear-gradient(135deg, rgba(45,58,140,0.4), rgba(107,115,200,0.2));
+      border: 1px solid rgba(107,115,200,0.3);
+      border-radius: 20px;
+      padding: 26px 32px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .hod-title { font-family:'Syne',sans-serif; font-size:1.9rem; font-weight:800; color:var(--gold) }
+    .hod-sub { font-size:0.86rem; color:var(--muted); margin-top:4px }
+    .badge-live { display:inline-flex; align-items:center; gap:7px; background:rgba(212,175,55,0.15); border:1px solid rgba(212,175,55,0.4); color:var(--gold); padding:5px 15px; border-radius:30px; font-size:0.78rem; font-weight:700 }
+    .dot-live { width:8px; height:8px; background:var(--green); border-radius:50%; animation:blink 1.2s infinite }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:0.2} }
+
+    /* ── Buttons ── */
+    .btn { padding:8px 20px; border:none; border-radius:30px; font-family:'Space Grotesk',sans-serif; font-size:0.84rem; font-weight:700; cursor:pointer; transition:all 0.2s }
+    .btn-gold { background:linear-gradient(135deg,var(--gold),var(--gold2)); color:var(--navy2) }
+    .btn-gold:hover { transform:translateY(-1px); box-shadow:0 4px 16px rgba(212,175,55,0.4) }
+    .btn-ghost { background:rgba(255,255,255,0.08); border:1px solid var(--border); color:var(--text) }
+    .btn-ghost:hover { background:rgba(255,255,255,0.14) }
+    .btn-violet { background:linear-gradient(135deg,var(--indigo),var(--violet)); color:#fff }
+
+    /* ── Health Score ── */
+    .health-hero {
+      background: linear-gradient(135deg, rgba(45,58,140,0.5), rgba(107,115,200,0.3));
+      border: 1px solid rgba(107,115,200,0.4);
+      border-radius: 20px;
+      padding: 28px 32px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .health-ring-wrap { position:relative; width:150px; height:150px; flex-shrink:0 }
+    .health-ring-num { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:'Syne',sans-serif }
+    .health-grade { font-size:2.4rem; font-weight:800; line-height:1 }
+    .health-score-sm { font-size:0.8rem; color:var(--muted); margin-top:3px }
+    .health-breakdown { flex:1; min-width:240px }
+    .health-title { font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:800; color:#fff; margin-bottom:4px }
+    .health-desc { font-size:0.84rem; color:var(--muted); margin-bottom:14px }
+    .hb-row { display:flex; align-items:center; gap:10px; margin-bottom:9px }
+    .hb-label { font-size:0.78rem; color:var(--muted); width:140px; flex-shrink:0 }
+    .hb-track { flex:1; background:rgba(255,255,255,0.08); border-radius:6px; height:8px; overflow:hidden }
+    .hb-fill { height:100%; border-radius:6px; transition:width 1.2s ease }
+    .hb-val { font-size:0.78rem; font-weight:700; color:var(--gold); width:36px; text-align:right }
+    .health-insights { flex:1; min-width:200px }
+    .insight-item { display:flex; align-items:flex-start; gap:8px; padding:8px 12px; background:rgba(255,255,255,0.04); border-radius:10px; margin-bottom:7px; font-size:0.82rem; color:rgba(255,255,255,0.75); line-height:1.5 }
+
+    /* ── KPI ── */
+    .kpi-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:20px }
+    @media(max-width:900px){ .kpi-grid{grid-template-columns:repeat(3,1fr)} }
+    @media(max-width:600px){ .kpi-grid{grid-template-columns:repeat(2,1fr)} }
+    .kpi-card { background:var(--surface2); border:1px solid var(--border); border-radius:16px; padding:18px; text-align:center; transition:all 0.3s }
+    .kpi-card:hover { background:rgba(255,255,255,0.13); transform:translateY(-2px) }
+    .kpi-num { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--gold); line-height:1 }
+    .kpi-label { font-size:0.72rem; color:var(--muted); margin-top:5px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em }
+    .kpi-sub { font-size:0.68rem; color:rgba(255,255,255,0.3); margin-top:2px }
+
+    /* ── Charts ── */
+    .chart-2col { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px }
+    .chart-3col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:18px }
+    @media(max-width:900px){ .chart-2col,.chart-3col{grid-template-columns:1fr} }
+    .sec-title { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; color:var(--gold); margin-bottom:14px; display:flex; align-items:center; gap:8px }
+
+    /* ── Bar chart ── */
+    .bar-chart { height:180px; display:flex; align-items:flex-end; gap:5px; padding:10px 0 0 }
+    .bar-wrap { display:flex; flex-direction:column; align-items:center; gap:4px; flex:1; height:100%; justify-content:flex-end }
+    .bar-val { font-size:0.66rem; font-weight:700; color:var(--gold) }
+    .bar-body { width:100%; border-radius:5px 5px 0 0; transition:height 0.9s cubic-bezier(.34,1.56,.64,1) }
+    .bar-lbl { font-size:0.6rem; color:var(--muted); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100% }
+
+    /* ── Donut ── */
+    .donut-wrap { display:flex; align-items:center; gap:16px; justify-content:center; flex-wrap:wrap; padding:10px 0 }
+    .donut-legend { display:flex; flex-direction:column; gap:7px }
+    .legend-item { display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--muted) }
+    .legend-dot { width:12px; height:12px; border-radius:3px; flex-shrink:0 }
+
+    /* ── Progress bars ── */
+    .prog-row { display:flex; align-items:center; gap:10px; margin-bottom:8px }
+    .prog-label { font-size:0.78rem; color:var(--muted); width:85px; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+    .prog-track { flex:1; background:rgba(255,255,255,0.08); border-radius:6px; height:9px; overflow:hidden }
+    .prog-fill { height:100%; border-radius:6px; transition:width 1s ease }
+    .prog-val { font-size:0.76rem; font-weight:700; color:var(--gold); width:30px; text-align:right }
+
+    /* ── Heatmap ── */
+    .heatmap { display:flex; flex-wrap:wrap; gap:8px; padding:6px 0 }
+    .heat-cell { padding:7px 14px; border-radius:10px; font-size:0.77rem; font-weight:700; cursor:default }
+    .heat-hot { background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.4); color:#f87171 }
+    .heat-warm { background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.35); color:#fbbf24 }
+    .heat-cool { background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.3); color:#4ade80 }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x:auto }
+    .data-table { width:100%; border-collapse:collapse; font-size:0.82rem }
+    .data-table th { background:rgba(212,175,55,0.15); color:var(--gold); font-weight:700; padding:10px 12px; text-align:left; border-bottom:1px solid var(--border) }
+    .data-table td { padding:8px 12px; border-bottom:1px solid rgba(255,255,255,0.05); color:var(--muted); vertical-align:middle }
+    .data-table tr:hover td { background:rgba(255,255,255,0.04) }
+    .score-pill { display:inline-block; padding:2px 10px; border-radius:20px; font-size:0.74rem; font-weight:700 }
+    .score-high { background:rgba(34,197,94,0.15); color:#4ade80 }
+    .score-mid { background:rgba(245,158,11,0.15); color:#fbbf24 }
+    .score-low { background:rgba(239,68,68,0.15); color:#f87171 }
+
+    /* ── Cognitive Load Widget ── */
+    .cog-distribution { display:flex; gap:6px; height:60px; align-items:flex-end }
+    .cog-bar { flex:1; border-radius:4px 4px 0 0; transition:height 0.8s ease }
+    .cog-bar-label { font-size:0.64rem; color:var(--muted); text-align:center; margin-top:4px }
+
+    /* ── Alert ── */
+    .alert-info { background:rgba(212,175,55,0.1); border:1px solid rgba(212,175,55,0.3); border-radius:12px; padding:12px 16px; font-size:0.84rem; color:var(--gold); margin-bottom:16px }
+
+    /* ── Empty state ── */
+    .empty-state { text-align:center; padding:40px 20px; color:var(--muted); font-size:0.88rem }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="hod-header">
+    <div>
+      <div class="hod-title">📊 HOD Institutional Dashboard</div>
+      <div class="hod-sub">EduSense AI Extreme Edition · Real-time Learning Analytics · Paavai College of Engineering</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div class="badge-live"><div class="dot-live"></div> Live Data</div>
+      <button class="btn btn-gold" onclick="loadDashboard()">🔄 Refresh</button>
+      <button class="btn btn-violet" onclick="downloadReport()">📥 Export Report</button>
+      <a href="/" style="text-decoration:none"><button class="btn btn-ghost">← Back</button></a>
+    </div>
+  </div>
+
+  <div class="alert-info" id="noDataAlert" style="display:none">ℹ️ No session data yet. Students need to process lectures and complete quizzes to populate this dashboard.</div>
+
+  <!-- ── INSTITUTIONAL HEALTH SCORE ── -->
+  <div class="health-hero" id="healthHero" style="display:none">
+    <div class="health-ring-wrap">
+      <svg width="150" height="150" viewBox="0 0 150 150">
+        <defs>
+          <linearGradient id="healthGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#d4af37"/>
+            <stop offset="100%" style="stop-color:#6b73c8"/>
+          </linearGradient>
+        </defs>
+        <circle cx="75" cy="75" r="62" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="12"/>
+        <circle id="healthCircle" cx="75" cy="75" r="62" fill="none" stroke="url(#healthGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="390" stroke-dashoffset="390" transform="rotate(-90 75 75)"/>
+      </svg>
+      <div class="health-ring-num">
+        <div class="health-grade" id="healthGrade">—</div>
+        <div class="health-score-sm" id="healthScoreSm">—/100</div>
+      </div>
+    </div>
+    <div class="health-breakdown">
+      <div class="health-title">🏛️ Institutional Health Score</div>
+      <div class="health-desc">Composite AI-generated score based on quiz performance, engagement, attention, activity & language diversity.</div>
+      <div class="hb-row"><span class="hb-label">Quiz Performance</span><div class="hb-track"><div class="hb-fill" id="hb1" style="width:0%;background:var(--gold)"></div></div><span class="hb-val" id="hv1">—</span></div>
+      <div class="hb-row"><span class="hb-label">Engagement</span><div class="hb-track"><div class="hb-fill" id="hb2" style="width:0%;background:var(--violet)"></div></div><span class="hb-val" id="hv2">—</span></div>
+      <div class="hb-row"><span class="hb-label">Attention (Webcam AI)</span><div class="hb-track"><div class="hb-fill" id="hb3" style="width:0%;background:var(--green)"></div></div><span class="hb-val" id="hv3">—</span></div>
+      <div class="hb-row"><span class="hb-label">Weekly Activity</span><div class="hb-track"><div class="hb-fill" id="hb4" style="width:0%;background:var(--amber)"></div></div><span class="hb-val" id="hv4">—</span></div>
+      <div class="hb-row"><span class="hb-label">Language Diversity</span><div class="hb-track"><div class="hb-fill" id="hb5" style="width:0%;background:#9b6ab8"></div></div><span class="hb-val" id="hv5">—</span></div>
+    </div>
+    <div class="health-insights" id="healthInsights"></div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid" id="kpiGrid">
+    <div class="kpi-card"><div class="kpi-num" id="kTotal">—</div><div class="kpi-label">Total Sessions</div><div class="kpi-sub">All time</div></div>
+    <div class="kpi-card"><div class="kpi-num" id="kScore">—</div><div class="kpi-label">Avg Quiz Score</div><div class="kpi-sub">All sessions</div></div>
+    <div class="kpi-card"><div class="kpi-num" id="kEngagement">—</div><div class="kpi-label">Avg Engagement</div><div class="kpi-sub">Content richness</div></div>
+    <div class="kpi-card"><div class="kpi-num" id="kAttention">—</div><div class="kpi-label">Avg Attention</div><div class="kpi-sub">Webcam AI monitor</div></div>
+    <div class="kpi-card"><div class="kpi-num" id="kCogLoad">—</div><div class="kpi-label">Avg Cognitive Load</div><div class="kpi-sub">Mental fatigue index</div></div>
+  </div>
+
+  <!-- Score Trend + Difficulty -->
+  <div class="chart-2col">
+    <div class="card">
+      <div class="sec-title">📈 Quiz Score Trend (Last 10 Sessions)</div>
+      <div class="bar-chart" id="scoreTrendChart"><div class="empty-state" style="width:100%">No data yet</div></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">🎯 Difficulty Distribution</div>
+      <div class="donut-wrap" id="difficultyChart"><div class="empty-state">No data yet</div></div>
+    </div>
+  </div>
+
+  <!-- Language + Department + Heatmap -->
+  <div class="chart-3col">
+    <div class="card">
+      <div class="sec-title">🌐 Language Usage</div>
+      <div id="langChart"><div class="empty-state">No data</div></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">🏛️ Department Breakdown</div>
+      <div id="deptChart"><div class="empty-state">No data</div></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">🔥 Weak Topic Heatmap</div>
+      <div class="heatmap" id="heatmapChart"><div class="empty-state" style="width:100%">No data</div></div>
+    </div>
+  </div>
+
+  <!-- Cognitive Load Distribution -->
+  <div class="chart-2col">
+    <div class="card">
+      <div class="sec-title">⚡ Cognitive Load Distribution</div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:12px">Mental fatigue levels across all sessions. High load = students need breaks.</div>
+      <div id="cogLoadViz"><div class="empty-state">No data yet</div></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">📊 Performance Metrics Overview</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;text-align:center;margin-bottom:16px">
+        <div><div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--gold)" id="gScore">—</div><div style="font-size:0.72rem;color:var(--muted)">Quiz Score</div></div>
+        <div><div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--violet)" id="gEng">—</div><div style="font-size:0.72rem;color:var(--muted)">Engagement</div></div>
+        <div><div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--green)" id="gAtt">—</div><div style="font-size:0.72rem;color:var(--muted)">Attention</div></div>
+      </div>
+      <div id="metricsBars"></div>
+    </div>
+  </div>
+
+  <!-- Recent Sessions Table -->
+  <div class="card">
+    <div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span>📋 Recent Sessions</span>
+      <span style="font-size:0.76rem;color:var(--muted);font-weight:400">Last 15 sessions</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Date &amp; Time</th><th>Student</th><th>Department</th>
+            <th>Topic</th><th>Difficulty</th><th>Quiz Score</th>
+            <th>Engagement</th><th>Cognitive Load</th><th>Language</th>
+          </tr>
+        </thead>
+        <tbody id="sessionsTableBody">
+          <tr><td colspan="10" class="empty-state">No sessions recorded yet</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- AI Insights Panel -->
+  <div class="card">
+    <div class="sec-title">💡 AI-Generated Institutional Insights</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px" id="insightsPanel">
+      <div style="background:var(--surface2);border-radius:14px;padding:18px">
+        <div style="font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;color:var(--gold);margin-bottom:10px">📚 Teaching Recommendations</div>
+        <div id="teachingRecs" style="font-size:0.82rem;color:var(--muted);line-height:1.75">Load session data to see recommendations.</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:14px;padding:18px">
+        <div style="font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;color:var(--gold);margin-bottom:10px">🎯 Performance Summary</div>
+        <div id="perfSummary" style="font-size:0.82rem;color:var(--muted);line-height:1.75">Load session data to see summary.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:20px;font-size:0.78rem;color:rgba(255,255,255,0.25)">
+    EduSense AI Extreme Edition · HOD Dashboard v2.0 · Auto-refreshes every 60 seconds
+  </div>
+</div>
+
+<script>
+  let dashData = null;
+
+  async function loadDashboard() {
+    try {
+      // Load main dashboard
+      const res = await fetch('/api/hod-dashboard');
+      const json = await res.json();
+      if (!json.success) return;
+      if (json.message === 'No sessions yet' || !json.data || !json.data.total_sessions) {
+        document.getElementById('noDataAlert').style.display = 'block';
+        return;
+      }
+      document.getElementById('noDataAlert').style.display = 'none';
+      dashData = json.data;
+      renderKPIs(dashData);
+      renderScoreTrend(dashData.score_trend || []);
+      renderDifficulty(dashData.difficulty_distribution || {});
+      renderBarList('langChart', dashData.language_distribution || {}, i => ['#d4af37','#6b73c8','#22c55e','#f59e0b','#ef4444','#9b6ab8'][i%6]);
+      renderBarList('deptChart', dashData.department_distribution || {}, i => ['#6b73c8','#d4af37','#22c55e','#f59e0b'][i%4]);
+      renderHeatmap(dashData.weak_topics || []);
+      renderTable(dashData.recent_sessions || []);
+      renderMetricsBars(dashData);
+      renderCognitiveLoad(dashData.recent_sessions || []);
+      renderInsights(dashData);
+
+      // Load institutional health score
+      const healthRes = await fetch('/api/institutional-health');
+      const healthJson = await healthRes.json();
+      if (healthJson.success && healthJson.health_score > 0) {
+        renderHealthScore(healthJson);
+      }
+    } catch(e) { console.error('Dashboard error:', e); }
+  }
+
+  function renderKPIs(d) {
+    document.getElementById('kTotal').textContent = d.total_sessions || 0;
+    document.getElementById('kScore').textContent = (d.avg_quiz_score || 0) + '%';
+    document.getElementById('kEngagement').textContent = (d.avg_engagement || 0) + '/100';
+    document.getElementById('kAttention').textContent = (d.avg_attention || 0) + '%';
+    document.getElementById('kCogLoad').textContent = (d.avg_cognitive_load || 0);
+    document.getElementById('gScore').textContent = (d.avg_quiz_score || 0) + '%';
+    document.getElementById('gEng').textContent = d.avg_engagement || 0;
+    document.getElementById('gAtt').textContent = (d.avg_attention || 0) + '%';
+  }
+
+  function renderHealthScore(h) {
+    document.getElementById('healthHero').style.display = 'flex';
+    const score = h.health_score || 0;
+    const grade = h.grade || 'N/A';
+    document.getElementById('healthGrade').textContent = grade;
+    document.getElementById('healthScoreSm').textContent = score + '/100';
+    const gradeColors = {'A+':'#22c55e','A':'#4ade80','B':'#d4af37','C':'#f59e0b','D':'#f97316','F':'#ef4444'};
+    document.getElementById('healthGrade').style.color = gradeColors[grade] || '#fff';
+    // Animate ring
+    const circumference = 390;
+    setTimeout(() => {
+      document.getElementById('healthCircle').style.strokeDashoffset = circumference - (score / 100 * circumference);
+    }, 200);
+    // Breakdown bars
+    const comp = h.components || {};
+    const bars = [
+      ['hb1','hv1', comp.quiz_performance || 0],
+      ['hb2','hv2', comp.engagement || 0],
+      ['hb3','hv3', comp.attention || 0],
+      ['hb4','hv4', comp.weekly_activity || 0],
+      ['hb5','hv5', comp.language_diversity || 0],
+    ];
+    bars.forEach(([barId, valId, val]) => {
+      setTimeout(() => { document.getElementById(barId).style.width = val + '%'; }, 300);
+      document.getElementById(valId).textContent = Math.round(val);
+    });
+    // Insights
+    const insightsEl = document.getElementById('healthInsights');
+    insightsEl.innerHTML = `
+      <div style="font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;color:var(--gold);margin-bottom:10px">
+        🔍 AI Insights
+      </div>
+      ${(h.insights || []).map(ins => `
+        <div class="insight-item">
+          <span style="color:var(--gold);font-size:1rem;flex-shrink:0">▸</span>
+          <span>${ins}</span>
+        </div>`).join('')}
+      <div style="margin-top:10px;font-size:0.78rem;color:var(--muted)">
+        Active this week: <strong style="color:#fff">${h.active_this_week || 0}</strong> sessions ·
+        Total: <strong style="color:#fff">${h.total_sessions || 0}</strong>
+      </div>`;
+  }
+
+  function renderScoreTrend(trend) {
+    const el = document.getElementById('scoreTrendChart');
+    if (!trend.length) { el.innerHTML = '<div class="empty-state" style="width:100%">No sessions yet</div>'; return; }
+    const max = Math.max(...trend.map(t => t.score), 1);
+    el.innerHTML = trend.map((t, i) => `
+      <div class="bar-wrap">
+        <div class="bar-val">${t.score}%</div>
+        <div class="bar-body" style="height:${Math.round(t.score/max*80)}%;background:${t.score>=75?'linear-gradient(180deg,#22c55e,#16a34a)':t.score>=50?'linear-gradient(180deg,#d4af37,#b8960c)':'linear-gradient(180deg,#ef4444,#dc2626)'};min-height:4px"></div>
+        <div class="bar-lbl">${t.date || 'S'+(i+1)}</div>
+      </div>`).join('');
+  }
+
+  function renderDifficulty(dist) {
+    const el = document.getElementById('difficultyChart');
+    const total = Object.values(dist).reduce((a,b)=>a+b,0);
+    if (!total) { el.innerHTML = '<div class="empty-state">No data yet</div>'; return; }
+    const config = [{key:'Easy',color:'#22c55e'},{key:'Medium',color:'#d4af37'},{key:'Hard',color:'#ef4444'}];
+    const W=120, R=45, cx=60, cy=60;
+    let startAngle=-Math.PI/2, paths='';
+    config.forEach(c => {
+      const count=dist[c.key]||0; if(!count) return;
+      const angle=(count/total)*2*Math.PI;
+      const x1=cx+R*Math.cos(startAngle), y1=cy+R*Math.sin(startAngle);
+      const x2=cx+R*Math.cos(startAngle+angle), y2=cy+R*Math.sin(startAngle+angle);
+      const large=angle>Math.PI?1:0;
+      paths+=`<path d="M${cx},${cy} L${x1},${y1} A${R},${R} 0 ${large},1 ${x2},${y2} Z" fill="${c.color}" opacity="0.85"/>`;
+      startAngle+=angle;
+    });
+    el.innerHTML=`<div class="donut-wrap">
+      <svg width="${W}" height="${W}" viewBox="0 0 ${W} ${W}">${paths}
+        <circle cx="${cx}" cy="${cy}" r="22" fill="${'rgba(5,13,42,0.9)'}"/>
+        <text x="${cx}" y="${cy+5}" text-anchor="middle" fill="#d4af37" font-size="11" font-weight="700" font-family="Syne">${total}</text>
+      </svg>
+      <div class="donut-legend">
+        ${config.map(c=>`<div class="legend-item"><div class="legend-dot" style="background:${c.color}"></div>${c.key}: ${dist[c.key]||0} (${total?Math.round((dist[c.key]||0)/total*100):0}%)</div>`).join('')}
+      </div></div>`;
+  }
+
+  function renderBarList(containerId, distObj, colorFn) {
+    const el = document.getElementById(containerId);
+    const entries = Object.entries(distObj).sort((a,b)=>b[1]-a[1]);
+    const max = entries[0]?.[1] || 1;
+    if (!entries.length) { el.innerHTML = '<div class="empty-state">No data yet</div>'; return; }
+    el.innerHTML = entries.map(([k,v],i) => `
+      <div class="prog-row">
+        <div class="prog-label" title="${k}">${k.length>12?k.slice(0,12)+'…':k}</div>
+        <div class="prog-track"><div class="prog-fill" style="width:${Math.round(v/max*100)}%;background:${colorFn(i)}"></div></div>
+        <div class="prog-val">${v}</div>
+      </div>`).join('');
+  }
+
+  function renderHeatmap(weakTopics) {
+    const el = document.getElementById('heatmapChart');
+    if (!weakTopics.length) { el.innerHTML = '<div class="empty-state" style="width:100%">No weak topics identified yet</div>'; return; }
+    const max = weakTopics[0]?.[1] || 1;
+    el.innerHTML = weakTopics.map(([topic, count]) => {
+      const ratio = count/max;
+      const cls = ratio>0.65?'heat-hot':ratio>0.35?'heat-warm':'heat-cool';
+      return `<div class="heat-cell ${cls}" title="${count} wrong answers">${topic} ✗${count}</div>`;
+    }).join('');
+  }
+
+  function renderCognitiveLoad(sessions) {
+    const el = document.getElementById('cogLoadViz');
+    if (!sessions.length) { el.innerHTML = '<div class="empty-state">No data yet</div>'; return; }
+    const buckets = { Low:0, Moderate:0, High:0, Overload:0 };
+    sessions.forEach(s => {
+      const load = s.cognitive_load || 0;
+      if (load < 35) buckets.Low++;
+      else if (load < 65) buckets.Moderate++;
+      else if (load < 85) buckets.High++;
+      else buckets.Overload++;
+    });
+    const maxVal = Math.max(...Object.values(buckets), 1);
+    const colors = { Low:'#22c55e', Moderate:'#f59e0b', High:'#ef4444', Overload:'#dc2626' };
+    el.innerHTML = `
+      <div style="display:flex;gap:12px;height:80px;align-items:flex-end;margin-bottom:8px">
+        ${Object.entries(buckets).map(([label,val])=>`
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%">
+            <div style="font-size:0.72rem;font-weight:700;color:${colors[label]}">${val}</div>
+            <div style="width:100%;background:${colors[label]};border-radius:4px 4px 0 0;height:${Math.round(val/maxVal*70)}%;min-height:${val>0?6:0}px;opacity:0.85"></div>
+          </div>`).join('')}
+      </div>
+      <div style="display:flex;gap:12px">
+        ${Object.keys(buckets).map(label=>`<div style="flex:1;text-align:center;font-size:0.68rem;color:var(--muted)">${label}</div>`).join('')}
+      </div>
+      <div style="margin-top:12px;font-size:0.8rem;color:var(--muted)">
+        ${buckets.High+buckets.Overload>sessions.length*0.4?'⚠️ <strong style="color:var(--red)">High cognitive load detected</strong> — recommend shorter sessions or breaks':'✅ <strong style="color:var(--green)">Cognitive load is manageable</strong> across most sessions'}
+      </div>`;
+  }
+
+  function renderMetricsBars(d) {
+    const bars = [
+      { label:'Quiz Score', val:d.avg_quiz_score||0, color:'var(--gold)' },
+      { label:'Engagement', val:d.avg_engagement||0, color:'var(--violet)' },
+      { label:'Attention', val:d.avg_attention||0, color:'var(--green)' },
+    ];
+    document.getElementById('metricsBars').innerHTML = bars.map(b => `
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-bottom:4px">
+          <span>${b.label}</span><span style="color:${b.color};font-weight:700">${b.val}%</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.07);border-radius:6px;height:9px;overflow:hidden">
+          <div style="width:${b.val}%;height:100%;background:${b.color};border-radius:6px;transition:width 1s ease"></div>
+        </div>
+      </div>`).join('');
+  }
+
+  function renderTable(sessions) {
+    const tbody = document.getElementById('sessionsTableBody');
+    if (!sessions.length) { tbody.innerHTML='<tr><td colspan="10" class="empty-state">No sessions recorded</td></tr>'; return; }
+    const diffColor = { Easy:'score-high', Medium:'score-mid', Hard:'score-low' };
+    const cogColor = s => {
+      const v = s.cognitive_load||0;
+      return v<35?'score-high':v<65?'score-mid':'score-low';
+    };
+    tbody.innerHTML = sessions.map((s,i) => `
+      <tr>
+        <td style="color:rgba(255,255,255,0.3)">${i+1}</td>
+        <td>${s.timestamp?s.timestamp.replace('T',' ').slice(0,16):'—'}</td>
+        <td style="font-weight:600;color:#fff">${s.student_name||'Anonymous'}</td>
+        <td>${s.department||'—'}</td>
+        <td title="${s.topic||''}">${(s.topic||'—').slice(0,22)}${(s.topic||'').length>22?'…':''}</td>
+        <td><span class="score-pill ${diffColor[s.difficulty]||'score-mid'}">${s.difficulty||'—'}</span></td>
+        <td><span class="score-pill ${s.quiz_score>=75?'score-high':s.quiz_score>=50?'score-mid':'score-low'}">${s.quiz_score||0}%</span></td>
+        <td>${s.engagement_score||0}/100</td>
+        <td><span class="score-pill ${cogColor(s)}">${s.cognitive_load||0}</span></td>
+        <td>${s.language_used||'english'}</td>
+      </tr>`).join('');
+  }
+
+  function renderInsights(d) {
+    const avgScore = d.avg_quiz_score || 0;
+    const weakList = (d.weak_topics||[]).map(([t])=>t).slice(0,3).join(', ')||'None identified';
+    const topLang = Object.entries(d.language_distribution||{}).sort((a,b)=>b[1]-a[1])[0];
+    const langStr = topLang?`${topLang[0]} (${topLang[1]} sessions)`:'Not recorded';
+    const cogLoad = d.avg_cognitive_load || 0;
+    document.getElementById('teachingRecs').innerHTML =
+      `• Avg score <strong style="color:var(--gold)">${avgScore}%</strong> — ${avgScore<50?'students are struggling. Slow pace, add more examples.':avgScore<75?'moderate understanding. Add more practice.':'performing well! Consider increasing complexity.'}<br>` +
+      `• Weak topics: <strong style="color:#f87171">${weakList}</strong><br>` +
+      `• Most used language: <strong style="color:var(--gold)">${langStr}</strong><br>` +
+      `• Cognitive load avg: <strong style="color:${cogLoad<35?'#4ade80':cogLoad<65?'#fbbf24':'#f87171'}">${cogLoad}/100</strong> — ${cogLoad>65?'consider shorter study blocks':'load is healthy'}`;
+    document.getElementById('perfSummary').innerHTML =
+      `• Engagement Score: <strong style="color:var(--gold)">${d.avg_engagement}/100</strong><br>` +
+      `• Attention (Webcam AI): <strong style="color:var(--gold)">${d.avg_attention}%</strong><br>` +
+      `• Difficulty: Easy ${d.difficulty_distribution?.Easy||0} · Medium ${d.difficulty_distribution?.Medium||0} · Hard ${d.difficulty_distribution?.Hard||0}<br>` +
+      `• ${d.total_sessions} total sessions logged across all departments`;
+  }
+
+  function downloadReport() {
+    if (!dashData) { alert('No data available to export!'); return; }
+    let report = `EDUSENSE AI — INSTITUTIONAL ANALYTICS REPORT\n`;
+    report += `Generated: ${new Date().toLocaleString()}\n`;
+    report += `==========================================\n\n`;
+    report += `INSTITUTIONAL HEALTH\n`;
+    report += `--------------------\n`;
+    report += `Total Sessions: ${dashData.total_sessions}\n`;
+    report += `Average Quiz Score: ${dashData.avg_quiz_score}%\n`;
+    report += `Average Engagement: ${dashData.avg_engagement}/100\n`;
+    report += `Average Attention: ${dashData.avg_attention}%\n`;
+    report += `Average Cognitive Load: ${dashData.avg_cognitive_load}\n\n`;
+    report += `WEAK TOPICS\n-----------\n`;
+    report += dashData.weak_topics.map(([t,c])=>`${t}: ${c} students struggled`).join('\n') + '\n\n';
+    report += `DIFFICULTY DISTRIBUTION\n-----------------------\n`;
+    Object.entries(dashData.difficulty_distribution).forEach(([k,v])=>report+=`${k}: ${v}\n`);
+    const blob = new Blob([report], {type:'text/plain'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `EduSense_Institutional_Report_${new Date().toISOString().slice(0,10)}.txt`; a.click();
+  }
+
+  loadDashboard();
+  setInterval(loadDashboard, 60000);
+</script>
+</body>
+</html>
