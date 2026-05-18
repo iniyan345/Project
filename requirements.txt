@@ -2,5 +2,5 @@ flask==3.0.0
 flask-cors==4.0.0
 anthropic==0.40.0
 youtube-transcript-api==0.6.2
-openai-whisper==20231117
+openai-whisper
 # ffmpeg-python==0.2.0  # optional, uses subprocess
